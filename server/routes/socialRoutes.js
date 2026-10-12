@@ -1,6 +1,34 @@
 import { parseJsonBody, sendJson } from "../dataStore.js";
 
 export async function handleSocialRoutes(req, res, safePath) {
+  if (req.method === "GET" && (safePath === "/api/social/brand-assets" || safePath === "/api/social/logo")) {
+    sendJson(res, 200, {
+      success: true,
+      brand: "Coast Airbrush Europe",
+      officialWebsite: "https://coastairbrush.eu",
+      tagline: "Official European Master Distributor",
+      description: "Official European hub for Coast Airbrush, Kroma Edge sprayable mirror chrome, and Flake King dry flake guns.",
+      logos: {
+        primaryWhite: "https://coastairbrush.eu/assets/images/coast_logo_white.png",
+        primaryRed: "https://coastairbrush.eu/assets/images/coast_logo_red.png",
+        primaryBlack: "https://coastairbrush.eu/assets/images/coast_logo_black.png",
+        highResMasterPng: "https://coastairbrush.eu/assets/images/CoastEU_logo_black-1200x628.png",
+        squareAvatarDark: "https://coastairbrush.eu/assets/images/Social%20Media/01_coast_profile_europe_badge_black_2048.png",
+        squareAvatarWhite: "https://coastairbrush.eu/assets/images/Social%20Media/02_coast_profile_europe_badge_white_2048.png",
+        speedCIcon: "https://coastairbrush.eu/assets/images/apple-touch-icon.png",
+        socialShareCard: "https://coastairbrush.eu/assets/images/coast_logo_social_share_1200x628.jpg",
+        facebookCover: "https://coastairbrush.eu/assets/images/Social%20Media/07_coast_facebook_cover_1640x720.jpg",
+        twitterHeader: "https://coastairbrush.eu/assets/images/Social%20Media/08_coast_twitter_header_1500x500.jpg",
+        linkedinBanner: "https://coastairbrush.eu/assets/images/Social%20Media/09_coast_linkedin_banner_1584x396.jpg"
+      },
+      socialProfiles: {
+        facebook: "https://www.facebook.com/CoastAirbrush/",
+        instagram: "https://www.instagram.com/coastairbrush/"
+      }
+    });
+    return true;
+  }
+
   if (req.method === "POST" && safePath === "/api/social/dm") {
     try {
       const { message } = await parseJsonBody(req);

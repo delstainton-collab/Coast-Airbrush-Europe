@@ -242,10 +242,17 @@ def get_theme_and_media_assets():
         for f in os.listdir(img_dir):
             if f.endswith((".png", ".jpg", ".jpeg", ".svg", ".webp", ".ico")) and not f.startswith("._"):
                 fp = os.path.join(img_dir, f)
+                content_media[f] = fp
                 if any(x in f.lower() for x in ["logo", "favicon", "icon", "buggy", "kroma", "fk100", "flake-king-orange"]):
                     theme_assets[f"assets/{f}"] = fp
-                else:
-                    content_media[f] = fp
+
+    social_dir = os.path.join(ROOT_DIR, "assets", "images", "Social Media")
+    if os.path.exists(social_dir):
+        for f in os.listdir(social_dir):
+            if f.endswith((".png", ".jpg", ".jpeg", ".svg", ".webp", ".ico")) and not f.startswith("._"):
+                fp = os.path.join(social_dir, f)
+                content_media[f] = fp
+                theme_assets[f"assets/{f}"] = fp
 
     docs_dir = os.path.join(ROOT_DIR, "assets", "docs")
     if os.path.exists(docs_dir):
@@ -259,11 +266,13 @@ def get_theme_and_media_assets():
         rfp = os.path.join(ROOT_DIR, root_f)
         if os.path.exists(rfp):
             theme_assets[f"assets/{root_f}"] = rfp
+            content_media[root_f] = rfp
 
     for extra in ["icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.svg"]:
         efp = os.path.join(ROOT_DIR, "assets", extra)
         if os.path.exists(efp):
             theme_assets[f"assets/{extra}"] = efp
+            content_media[extra] = efp
 
     return theme_assets, content_media
 
@@ -346,6 +355,20 @@ PASSWORD_LAYOUT_LIQUID = """<!doctype html>
     <link rel="stylesheet" href="{{ 'styles.css' | asset_url }}">
     <link rel="icon" type="image/x-icon" href="{{ 'favicon.ico' | asset_url }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ 'apple-touch-icon.png' | asset_url }}">
+    
+    <!-- Open Graph & Social Cards -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ shop.name }} - European Launch &amp; Kroma Edge Premiere">
+    <meta property="og:description" content="Official European promotional portal for Coast Airbrush Europe. Premiere of Kroma Edge Sprayable Chrome System.">
+    <meta property="og:image" content="{{ 'coast_logo_social_share_1200x628.jpg' | asset_url }}">
+    <meta property="og:image:secure_url" content="{{ 'coast_logo_social_share_1200x628.jpg' | asset_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="628">
+    <meta property="og:logo" content="{{ 'coast_logo_red.png' | asset_url }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ shop.name }} - European Launch">
+    <meta name="twitter:description" content="Official European promotional portal for Coast Airbrush Europe.">
+    <meta name="twitter:image" content="{{ 'coast_logo_social_share_1200x628.jpg' | asset_url }}">
     
     <script id="tailwind-config">
       tailwind.config = {
