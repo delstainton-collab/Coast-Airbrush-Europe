@@ -109,14 +109,16 @@ export function registerAppDelegators(proto) {
       'initScaleAssistant',
       'renderScaleStep',
       'prevScaleStep',
-      'nextScaleStep'
+      'nextScaleStep',
+      'setFlakeFinishLevel'
     ],
     quickMixModal: [
       'setQuickMixVolumePreset',
       ['setupQuickMixModal', 'setup'],
       'openQuickMixModal',
       'closeQuickMixModal',
-      'updateModalCalculation'
+      'updateModalCalculation',
+      'setFlakeFinishLevel'
     ],
     storefrontGridUI: [
       'calculateDisplayPrice',

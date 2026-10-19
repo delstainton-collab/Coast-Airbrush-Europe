@@ -43,7 +43,8 @@ export function bindGlobalWindowActions(app) {
   window.applyEstimatedVolumeToMix = () => app.applyEstimatedVolumeToMix();
   window.setMixVolumePreset = (vol, unit) => app.setMixVolumePreset(vol, unit);
   window.setQuickMixVolumePreset = (vol, unit) => app.setQuickMixVolumePreset(vol, unit);
-  window.switchDetailImage = (imgSrc, btn) => app.switchDetailImage(imgSrc, btn);
+  window.setFlakeFinishLevel = (level) => app.setFlakeFinishLevel(level);
+  window.switchDetailImage = (imgSrc, btn, label, alt) => app.switchDetailImage(imgSrc, btn, label, alt);
   window.switchDetailVideo = (videoIndex) => app.switchDetailVideo(videoIndex);
   window.switchCopyTab = (tab) => app.switchCopyTab(tab);
   window.openScaleMode = () => app.openScaleMode();

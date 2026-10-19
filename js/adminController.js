@@ -76,7 +76,7 @@ export class AdminController {
           parsed.taxonomy = JSON.parse(JSON.stringify(DEFAULT_TAXONOMY_CONFIG));
         }
         if (parsed.formulas && Array.isArray(parsed.formulas)) {
-          parsed.formulas = parsed.formulas.filter(f => !f.id.startsWith('s2_') && !f.id.startsWith('aos_'));
+          parsed.formulas = parsed.formulas.filter(f => !f.id.startsWith('s2_') && !f.id.startsWith('aos_') && !f.id.startsWith('flake_king_'));
           const allFormulas = KROMA_EDGE_CATALOG.mixingSystems || [];
           parsed.formulas.forEach(f => {
             const canonical = allFormulas.find(c => c.id === f.id);
@@ -267,6 +267,9 @@ export class AdminController {
   }
 
   saveConfig() {
+    if (this.config && this.config.formulas && Array.isArray(this.config.formulas)) {
+      this.config.formulas = this.config.formulas.filter(f => !f.id.startsWith('flake_king_'));
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.config));
     if (this.app && typeof this.app.onAdminConfigUpdated === 'function') {
       this.app.onAdminConfigUpdated(this.config);

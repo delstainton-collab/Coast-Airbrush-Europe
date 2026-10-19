@@ -21,6 +21,30 @@ export class ProductDetailModal {
 
   open(productOrId, initialTab = null) {
     try {
+      let prodId = typeof productOrId === 'string' ? productOrId : (productOrId && (productOrId.id || productOrId.sku || productOrId.stockCode));
+
+      if (typeof window !== 'undefined' && window.location && window.location.href) {
+        try {
+          const currentParams = new URLSearchParams(window.location.search || '');
+          const targetParams = new URLSearchParams();
+          if (prodId) {
+            targetParams.set('id', prodId);
+          }
+          ['partner', 'preview', 'dev', 'vip', 'access', 'passcode'].forEach(key => {
+            if (currentParams.has(key)) {
+              targetParams.set(key, currentParams.get(key));
+            }
+          });
+          if (initialTab) {
+            targetParams.set('tab', initialTab);
+          }
+          window.location.href = `product.html?${targetParams.toString()}`;
+          return;
+        } catch (navErr) {
+          console.warn('Direct navigation to product.html failed, falling back to modal:', navErr);
+        }
+      }
+
       let product = productOrId;
       if (typeof productOrId === 'string') {
         product = ECOM_CATALOG.find(p => p.id === productOrId) || (this.app.currentCatalog && this.app.currentCatalog.colors && this.app.currentCatalog.colors.find(c => c.id === productOrId));
@@ -357,11 +381,17 @@ export class ProductDetailModal {
         }
       }
 
+      const flakeGuideBtn = document.getElementById('btn-detail-open-flake-guide');
       const mixCalcBtn = document.getElementById('btn-detail-open-mix-calc');
       const assemblyGuideBtn = document.getElementById('btn-detail-open-assembly-guide');
 
+      if (flakeGuideBtn) flakeGuideBtn.classList.add('hidden');
+      if (mixCalcBtn) mixCalcBtn.classList.add('hidden');
+      if (assemblyGuideBtn) assemblyGuideBtn.classList.add('hidden');
+
+      const isFlakeProduct = Boolean(isFlake || product.brand === 'Flake King' || (product.name || '').toLowerCase().includes('flake') || (product.category || '').toLowerCase().includes('flake'));
+
       if (isGun) {
-        if (mixCalcBtn) mixCalcBtn.classList.add('hidden');
         if (assemblyGuideBtn) {
           assemblyGuideBtn.classList.remove('hidden');
           assemblyGuideBtn.onclick = () => {
@@ -370,58 +400,83 @@ export class ProductDetailModal {
           };
         }
       } else if (isJig || isComingSoon) {
-        if (mixCalcBtn) mixCalcBtn.classList.add('hidden');
-        if (assemblyGuideBtn) assemblyGuideBtn.classList.add('hidden');
+        // No mixing or hardware manual for jigs / coming soon
+      } else if (isFlakeProduct) {
+        if (flakeGuideBtn) {
+          flakeGuideBtn.classList.remove('hidden');
+          flakeGuideBtn.onclick = () => {
+            this.app.closeDetailModal();
+            this.app.openFlakeTDSModal('guide');
+          };
+        } else if (mixCalcBtn) {
+          // Fallback if older markup
+          mixCalcBtn.classList.remove('hidden');
+          mixCalcBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[16px] text-amber-400">science</span>
+            <span class="font-bold text-amber-300">FLAKE KING TECHNICAL GUIDE &amp; FINISH MATRIX</span>
+          `;
+          mixCalcBtn.onclick = () => {
+            this.app.closeDetailModal();
+            this.app.openFlakeTDSModal('guide');
+          };
+        }
       } else {
-        if (mixCalcBtn) mixCalcBtn.classList.remove('hidden');
-        if (assemblyGuideBtn) assemblyGuideBtn.classList.add('hidden');
+        if (mixCalcBtn) {
+          mixCalcBtn.classList.remove('hidden');
+          mixCalcBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[16px] text-primary">calculate</span>
+            <span>CALCULATE MIX RATIOS &amp; SCALE TARGETS</span>
+          `;
+          mixCalcBtn.onclick = () => {
+            this.app.closeDetailModal();
+            this.app.openQuickMixModal(product.mixingSystemId || (product.brand === 'Kroma Edge' ? 'kroma_edge_mirror_chrome' : null));
+          };
+        }
       }
 
       const mainImageSrc = this.getAssetUrl(product.image) || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
+      const allImages = (product.images && product.images.length > 0)
+        ? product.images.map(img => this.getAssetUrl(img))
+        : [mainImageSrc];
+
+      const initialMeta = this.resolveGalleryImageMeta(product, allImages[0], 0);
+
       const imgEl = document.getElementById('detail-img');
       if (imgEl) {
-        imgEl.src = mainImageSrc;
+        imgEl.src = allImages[0] || mainImageSrc;
+        imgEl.alt = initialMeta.alt || product.name || 'Product Image';
         imgEl.onerror = () => {
           imgEl.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
         };
       }
 
+      const activeCaptionEl = document.getElementById('detail-gallery-active-caption');
+      if (activeCaptionEl) {
+        if (allImages.length > 1) {
+          activeCaptionEl.textContent = initialMeta.label;
+          if (activeCaptionEl.parentElement) activeCaptionEl.parentElement.classList.remove('hidden');
+        } else if (activeCaptionEl.parentElement) {
+          activeCaptionEl.parentElement.classList.add('hidden');
+        }
+      }
+
       // Render product gallery thumbnails if multiple images exist
       const galleryContainer = document.getElementById('detail-gallery-container');
       const galleryThumbs = document.getElementById('detail-gallery-thumbnails');
-      const allImages = (product.images && product.images.length > 0)
-        ? product.images.map(img => this.getAssetUrl(img))
-        : [mainImageSrc];
 
       if (galleryContainer && galleryThumbs) {
         if (allImages.length > 1) {
           galleryContainer.classList.remove('hidden');
           galleryThumbs.innerHTML = allImages.map((imgSrc, idx) => {
-            let label = 'Product';
-            if (imgSrc.includes('_swatch')) label = 'Flame Swatch';
-            else if (imgSrc.includes('color_chart')) label = 'Colour Card';
-            else if (imgSrc.includes('size_chart') || imgSrc.includes('guns')) label = 'Size & Gun Guide';
-            else if (imgSrc.includes('Cleaned Skull') || imgSrc.includes('skull')) label = 'Mirror Skull';
-            else if (imgSrc.includes('helmet')) label = 'Mirror Helmet';
-            else if (imgSrc.includes('wave')) label = 'Chrome Wave';
-            else if (imgSrc.includes('surfer-front')) label = 'Front Angle';
-            else if (imgSrc.includes('surfer-back')) label = 'Rear Angle';
-            else if (imgSrc.includes('FOM') && (imgSrc.includes('1.png') || imgSrc.includes('5001') || imgSrc.includes('10001') || imgSrc.includes('5501') || imgSrc.includes('10501'))) label = 'Gun Front';
-            else if (imgSrc.includes('FOM') && (imgSrc.includes('2.png') || imgSrc.includes('5002') || imgSrc.includes('10002') || imgSrc.includes('5502') || imgSrc.includes('10502'))) label = 'Gun Profile';
-            else if (imgSrc.includes('FOM') && (imgSrc.includes('3.png') || imgSrc.includes('5003') || imgSrc.includes('10003') || imgSrc.includes('5503') || imgSrc.includes('10503'))) label = 'Mount Angle';
-            else if (imgSrc.includes('FOM') && (imgSrc.includes('4.png') || imgSrc.includes('5004') || imgSrc.includes('10004') || imgSrc.includes('5504') || imgSrc.includes('10504'))) label = 'Nozzle Close';
-            else if (imgSrc.includes('ProSeriesKit')) label = 'Hardcase';
-            else if (imgSrc.includes('ProSeries1')) label = 'Open Case';
-            else if (imgSrc.includes('ProSeries2')) label = 'Main Gun';
-            else if (imgSrc.includes('ProSeries')) label = `Kit Part ${idx + 1}`;
-            else if (idx === 0) label = 'Main View';
-            else label = `Angle ${idx + 1}`;
-
+            const meta = this.resolveGalleryImageMeta(product, imgSrc, idx);
+            const label = meta.label;
+            const altText = meta.alt;
             const isFirst = idx === 0;
+
             return `
-              <button type="button" class="detail-gallery-thumb border-2 ${isFirst ? 'border-primary bg-primary/20 shadow-[0_0_8px_rgba(211,47,47,0.5)]' : 'border-secondary/60 bg-surface-container-low hover:border-secondary'} p-1 rounded flex flex-col items-center gap-1 cursor-pointer transition-all min-w-[76px] flex-shrink-0" onclick="window.paintApp.switchDetailImage('${this.escapeHtmlAttr(imgSrc)}', this)">
-                <img src="${imgSrc}" alt="${label}" class="w-14 h-14 object-contain rounded" onerror="this.src='${this.getAssetUrl('assets/images/coast_airbrush_logo.jpg')}'">
-                <span class="font-label-xs text-[9px] uppercase font-bold ${isFirst ? 'text-primary' : 'text-secondary'} text-center leading-tight truncate max-w-[72px]">${label}</span>
+              <button type="button" class="detail-gallery-thumb border-2 ${isFirst ? 'border-primary bg-primary/20 shadow-[0_0_8px_rgba(211,47,47,0.5)]' : 'border-secondary/60 bg-surface-container-low hover:border-secondary'} p-1.5 rounded flex flex-col items-center gap-1 cursor-pointer transition-all min-w-[80px] max-w-[96px] flex-shrink-0" onclick="window.paintApp.switchDetailImage('${this.escapeHtmlAttr(imgSrc)}', this, '${this.escapeHtmlAttr(label)}', '${this.escapeHtmlAttr(altText)}')">
+                <img src="${imgSrc}" alt="${this.escapeHtmlAttr(altText)}" class="w-14 h-14 object-contain rounded" onerror="this.src='${this.getAssetUrl('assets/images/coast_airbrush_logo.jpg')}'">
+                <span class="font-label-xs text-[9px] uppercase font-bold ${isFirst ? 'text-primary' : 'text-secondary'} text-center leading-tight break-words max-w-[84px]" title="${this.escapeHtmlAttr(label)}">${label}</span>
               </button>
             `;
           }).join('');
@@ -708,28 +763,159 @@ export class ProductDetailModal {
     }
   }
 
-  switchImage(imgSrc, btn) {
+  resolveGalleryImageMeta(product, imgSrc, idx) {
+    const prodName = product ? (product.name || 'Product') : 'Product';
+    const prodId = product ? (product.id || '') : '';
+    const s = String(imgSrc || '').toLowerCase();
+
+    // 1. Flake King Pro Series Kit (fk-2629)
+    if (prodId === 'fk-2629' || s.includes('proseries')) {
+      if (s.includes('proserieskit') || s.includes('kit2')) {
+        return { label: 'Studio Setup', alt: `${prodName} - Complete Gun System & Flake Lineup Studio Display` };
+      }
+      if (s.includes('proseries1')) {
+        return { label: 'Complete Kit', alt: `${prodName} - Assembled Gun, Regulator Gauge & Jars` };
+      }
+      if (s.includes('proseries2')) {
+        return { label: 'Kit Perspective', alt: `${prodName} - Front 3/4 Perspective & Adaptor Fittings` };
+      }
+      if (s.includes('proseries3')) {
+        return { label: 'Side Profile', alt: `${prodName} - Side Profile View of Spray Gun & Accessories` };
+      }
+      if (s.includes('proseries4')) {
+        return { label: 'Rear 3/4 View', alt: `${prodName} - Rear 3/4 Angle Showing Trigger & Airline Connection` };
+      }
+      if (s.includes('proseries5')) {
+        return { label: 'Rear Profile', alt: `${prodName} - Rear Ergonomic Handle Profile` };
+      }
+      if (s.includes('proseries6')) {
+        return { label: 'Dual Jar Setup', alt: `${prodName} - Side View with 100g & 30g Jars` };
+      }
+      if (s.includes('proseries7')) {
+        return { label: 'Gun & Diffuser', alt: `${prodName} - Front Angle View Showing Dispersion Nozzle` };
+      }
+      if (s.includes('proseries8')) {
+        return { label: 'Valve & Nozzle', alt: `${prodName} - Front Close-up of Valve & Colored Tips` };
+      }
+    }
+
+    // 2. Flake King 500 Airbrush Attachment (fk-2603)
+    if (prodId === 'fk-2603' || (s.includes('fom500') || (s.includes('500') && s.includes('attachment')))) {
+      if (s.includes('5001')) return { label: 'Attachment Kit', alt: `${prodName} - Red Anodised Barrel, Jar & Adaptor Kit` };
+      if (s.includes('5002')) return { label: 'Adaptors & Tips', alt: `${prodName} - Precision Adaptor Collars & Dispersion Tips` };
+      if (s.includes('5003')) return { label: 'Jar & Adaptors', alt: `${prodName} - 30g Glass Jar & Push-Fit Connectors` };
+      if (s.includes('5004')) return { label: 'Barrel Opening', alt: `${prodName} - Venturi Barrel Intake & Specimen Jar` };
+      if (s.includes('5005')) return { label: 'Flake Jar Setup', alt: `${prodName} - 15g Show Krome Flake Jar & Attachment` };
+      if (s.includes('5006')) return { label: 'Spec & Jar View', alt: `${prodName} - Jar Specification & Setup Guide` };
+      if (s.includes('5007')) return { label: 'Anodised Barrel', alt: `${prodName} - Red Billet Aluminium Barrel & 30g Mount Jar` };
+      if (s.includes('5008')) return { label: 'Intake Port', alt: `${prodName} - Front Intake Port & Nozzle Collar` };
+      if (s.includes('500a')) return { label: 'Presentation Tin', alt: `${prodName} - Fitted Aluminium Window Storage Case` };
+      if (s.includes('500b')) return { label: 'Boxed Packaging', alt: `${prodName} - Factory Sealed Outer Metal Box` };
+    }
+
+    // 3. Flake King 1000 Dry Metal Flake Gun (fk-2602)
+    if (prodId === 'fk-2602' || (s.includes('fom1000') && !s.includes('1050'))) {
+      if (s.includes('10001')) return { label: 'Gun & Gauge', alt: `${prodName} - Gun Body with In-Line Valve, Jar & Gauge` };
+      if (s.includes('10002')) return { label: 'Profile Angle', alt: `${prodName} - Profile Perspective Showing Valve & Gauge` };
+      if (s.includes('10003')) return { label: '3/4 View', alt: `${prodName} - 3/4 Angle of Spray Gun with 100g Mounting Pot` };
+      if (s.includes('10004')) return { label: 'Rear & Airline', alt: `${prodName} - Rear Handle & 1/4 inch Airline Connection` };
+      if (s.includes('10005')) return { label: 'Full Assembly', alt: `${prodName} - Full Spray Gun Assembly on Studio Backdrop` };
+    }
+
+    // 4. Flake King 1050 Heavy Powder Gun (fk-1972)
+    if (prodId === 'fk-1972' || s.includes('fom1050')) {
+      if (s.includes('10501')) return { label: 'Gun on Stand', alt: `${prodName} - Gun Mounted on Desktop Stand` };
+      if (s.includes('10502')) return { label: 'Profile Angle', alt: `${prodName} - Profile Angle of Gun & Pickup Tube` };
+      if (s.includes('10503')) return { label: '3/4 View', alt: `${prodName} - 3/4 Perspective View of Heavy Powder Gun` };
+      if (s.includes('10504')) return { label: 'Rear Angle', alt: `${prodName} - Rear Trigger & Air Pressure Regulator` };
+      if (s.includes('10505')) return { label: 'Pickup Tube', alt: `${prodName} - Anodised Billet Powder Pickup Tube Detail` };
+      if (s.includes('10506')) return { label: 'Side Profile', alt: `${prodName} - Side Profile on Studio Stand` };
+      if (s.includes('10507')) return { label: 'Top Angle', alt: `${prodName} - Top Down Perspective View` };
+      if (s.includes('1050a')) return { label: 'Presentation Tin', alt: `${prodName} - Fitted Aluminium Window Storage Case` };
+      if (s.includes('1050b')) return { label: 'Boxed Packaging', alt: `${prodName} - Factory Sealed Outer Metal Box` };
+    }
+
+    // 5. Flake King 550 Mini Gun (fk-1970)
+    if (prodId === 'fk-1970' || s.includes('fom550')) {
+      if (s.includes('5501')) return { label: 'Mini Gun', alt: `${prodName} - Mini Dry Flake Gun Profile View` };
+      if (s.includes('5502')) return { label: 'Profile Angle', alt: `${prodName} - Profile Perspective with 30g Jar` };
+      if (s.includes('5503')) return { label: '3/4 View', alt: `${prodName} - 3/4 Front View of Mini Gun` };
+      if (s.includes('5504')) return { label: 'Rear 3/4 View', alt: `${prodName} - Rear Ergonomic Handle View` };
+      if (s.includes('5505')) return { label: 'Rear Profile', alt: `${prodName} - Rear View Showing Trigger Mechanism` };
+      if (s.includes('5506')) return { label: 'Side Profile', alt: `${prodName} - Full Side Profile View` };
+      if (s.includes('5507')) return { label: 'Front 3/4 View', alt: `${prodName} - Front Three-Quarter Angle View` };
+      if (s.includes('5508')) return { label: 'Nozzle Front', alt: `${prodName} - Front Dispersion Tip & Barrel Detail` };
+      if (s.includes('5509')) return { label: 'Gun & Adaptor', alt: `${prodName} - Gun Assembly with Airbrush Airline Adaptor` };
+      if (s.includes('550a')) return { label: 'Presentation Tin', alt: `${prodName} - Fitted Aluminium Window Presentation Case` };
+      if (s.includes('550b')) return { label: 'Boxed Packaging', alt: `${prodName} - Factory Sealed Outer Metal Box` };
+    }
+
+    // 6. Generic Flake King / Paint Swatches and Charts
+    if (s.includes('_swatch')) {
+      return { label: 'Flame Swatch', alt: `${prodName} - Test Panel Flame Swatch Demonstration` };
+    }
+    if (s.includes('color_chart')) {
+      return { label: 'Colour Card', alt: `Flake King - Official Custom Paint Master Colour Chart` };
+    }
+    if (s.includes('size_chart') || (s.includes('guns') && s.includes('chart'))) {
+      return { label: 'Size & Gun Guide', alt: `Flake King - Micron Dimension & Gun Tip Selection Chart` };
+    }
+
+    // 7. Kroma Edge Chrome system
+    if (s.includes('cleaned skull') || s.includes('skull')) {
+      return { label: 'Mirror Skull', alt: `Kroma Edge - Mirror Chrome Finished Skull Specimen` };
+    }
+    if (s.includes('helmet')) {
+      return { label: 'Mirror Helmet', alt: `Kroma Edge - Mirror Chrome Finished Racing Helmet` };
+    }
+    if (s.includes('wave')) {
+      return { label: 'Chrome Wave', alt: `Kroma Edge - Mirror Chrome Curved Wave Specimen` };
+    }
+    if (s.includes('surfer-front')) {
+      return { label: 'Surfer Front', alt: `Kroma Edge - Chrome Silver Surfer Figurine Front Angle` };
+    }
+    if (s.includes('surfer-back')) {
+      return { label: 'Surfer Rear', alt: `Kroma Edge - Chrome Silver Surfer Figurine Rear Angle` };
+    }
+
+    // Fallbacks
+    const isFirst = idx === 0;
+    const isFlake = (product && (product.category === 'Dry Metal Flake (Glitter)' || product.category === 'Metal Flake')) || s.includes('flake');
+    if (isFirst) {
+      return { label: isFlake ? 'Flake Jar' : 'Main Specimen', alt: `${prodName} - Master Specimen View` };
+    }
+    return { label: `Angle 0${idx + 1}`, alt: `${prodName} - View ${idx + 1}` };
+  }
+
+  switchImage(imgSrc, btn, label, alt) {
     const imgEl = document.getElementById('detail-img');
     if (imgEl) {
       imgEl.src = this.getAssetUrl(imgSrc);
+      if (alt) {
+        imgEl.alt = alt;
+      }
+    }
+    const captionEl = document.getElementById('detail-gallery-active-caption');
+    if (captionEl && label) {
+      captionEl.textContent = label;
     }
     const thumbs = document.querySelectorAll('.detail-gallery-thumb');
     thumbs.forEach(t => {
       t.classList.remove('border-primary', 'bg-primary/20', 'shadow-[0_0_8px_rgba(211,47,47,0.5)]');
       t.classList.add('border-secondary/60', 'bg-surface-container-low');
-      const label = t.querySelector('span');
-      if (label) {
-        label.classList.remove('text-primary');
-        label.classList.add('text-secondary');
+      const labelEl = t.querySelector('span');
+      if (labelEl) {
+        labelEl.classList.remove('text-primary');
+        labelEl.classList.add('text-secondary');
       }
     });
     if (btn) {
       btn.classList.remove('border-secondary/60', 'bg-surface-container-low');
       btn.classList.add('border-primary', 'bg-primary/20', 'shadow-[0_0_8px_rgba(211,47,47,0.5)]');
-      const label = btn.querySelector('span');
-      if (label) {
-        label.classList.remove('text-secondary');
-        label.classList.add('text-primary');
+      const labelEl = btn.querySelector('span');
+      if (labelEl) {
+        labelEl.classList.remove('text-secondary');
+        labelEl.classList.add('text-primary');
       }
     }
   }

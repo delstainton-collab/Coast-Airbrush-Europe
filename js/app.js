@@ -153,18 +153,28 @@ class PaintSystemApp {
     this.navigationTabsUI = new NavigationTabsUI(this);
     this.euLocalizationUI = new EuLocalizationUI(this);
     this.storefrontShowcaseUI = new StorefrontShowcaseUI(this);
+    // Clean up any legacy formulas from older testing sessions in localStorage
+    try {
+      const savedConfig = localStorage.getItem('coast_admin_config_v1');
+      if (savedConfig && (savedConfig.includes('ULTRA SMALL') || savedConfig.includes('375 MICRON') || savedConfig.includes('flake_king_wet_'))) {
+        const parsed = JSON.parse(savedConfig);
+        if (parsed.formulas) {
+          parsed.formulas = parsed.formulas.filter(f => !f.id.startsWith('flake_king_'));
+          localStorage.setItem('coast_admin_config_v1', JSON.stringify(parsed));
+        }
+      }
+    } catch (e) {}
+
     this.currentCatalog = JSON.parse(JSON.stringify(KROMA_EDGE_CATALOG));
     
     // Combine Admin custom formulas with Flake King Wet Spray formulas (Active Retail lines)
-    const baseFormulas = (this.adminController.config.formulas || []).filter(f => !f.id.startsWith('s2_') && !f.id.startsWith('aos_'));
-    const mergedFormulas = [...baseFormulas];
-    FLAKE_KING_MIXING_SYSTEMS.forEach(fkSys => {
-      if (!mergedFormulas.some(f => f.id === fkSys.id)) {
-        mergedFormulas.push(fkSys);
-      }
-    });
+    // Always enforce canonical FLAKE_KING_MIXING_SYSTEMS so stale localStorage never overrides factory specs
+    const baseFormulas = (this.adminController.config.formulas || [])
+      .filter(f => !f.id.startsWith('s2_') && !f.id.startsWith('aos_') && !f.id.startsWith('flake_king_'));
+    const mergedFormulas = [...baseFormulas, ...FLAKE_KING_MIXING_SYSTEMS];
     this.currentCatalog.mixingSystems = mergedFormulas;
     this.selectedSystem = this.currentCatalog.mixingSystems[0];
+    this.currentFlakeFinishLevel = 'mediumCustom';
     this.selectedColors = {};
     this.totalMlNeeded = 500;
     this.currentRecipe = null;
@@ -356,7 +366,8 @@ class PaintSystemApp {
 
   onAdminConfigUpdated(config) {
     if (config.formulas) {
-      this.currentCatalog.mixingSystems = config.formulas;
+      const base = (config.formulas || []).filter(f => !f.id.startsWith('s2_') && !f.id.startsWith('aos_') && !f.id.startsWith('flake_king_'));
+      this.currentCatalog.mixingSystems = [...base, ...FLAKE_KING_MIXING_SYSTEMS];
       this.renderSystemsDropdown();
     }
     if (config.preorders) {

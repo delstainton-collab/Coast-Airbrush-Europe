@@ -3079,6 +3079,64 @@
           <select id="select-mixing-system" class="sr-only"></select>
         </div>
 
+        <!-- Flake Finish / Sparkle Density Level Slider & Controller (shown when Flake King selected) -->
+        <div id="calc-flake-finish-selector" class="hidden mt-5 p-5 bg-[#121215] border border-amber-500/40 rounded-lg space-y-4 shadow-inner">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950/60 text-amber-400 border border-amber-500/40 uppercase tracking-wider">
+                  <span class="material-symbols-outlined text-[13px] text-amber-400">tune</span>
+                  SPARKLE DENSITY &amp; FINISH EFFECT SLIDER
+                </span>
+                <span class="text-[10px] font-mono text-neutral-400">TDS Dynamic Calibration</span>
+              </div>
+              <h4 class="font-headline text-sm sm:text-base text-white uppercase font-bold tracking-tight">Dial in Desired Glitter / Sparkle Finish Level</h4>
+              <p class="font-mono text-[11px] text-neutral-400">Move the slider to dial from a subtle pearl shimmer up to 100% full opaque flake saturation.</p>
+            </div>
+            <button type="button" onclick="window.paintApp &amp;&amp; window.paintApp.openFlakeTDSModal('guide');" class="bg-[#16161a] hover:bg-[#1c1c22] border border-amber-500/50 hover:border-amber-400 text-amber-300 hover:text-white px-3 py-1.5 text-xs font-mono uppercase transition-all flex items-center gap-1.5 cursor-pointer rounded shadow-sm shrink-0 self-start sm:self-auto" title="View Full 7-Section Flake Mixing &amp; Clearcoat Burial Guide">
+              <span class="material-symbols-outlined text-[15px] text-amber-400">menu_book</span>
+              <span>7-Section Flake Guide</span>
+            </button>
+          </div>
+
+          <!-- Carrier / Clearcoat System Selection -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <label class="text-sky-300 uppercase font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                <span>Select Carrier / Clearcoat Medium:</span>
+              </label>
+              <span id="calc-carrier-badge-desc" class="text-neutral-400 text-[10px] font-mono">2K HS Clearcoat (2:1 + 10% Reducer)</span>
+            </div>
+            <div id="calc-carrier-buttons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 font-mono text-xs">
+              <!-- Populated dynamically by JS: 2K Clear, 1K Intercoat, FK50 Waterborne, LaunchPad Base -->
+            </div>
+          </div>
+
+          <!-- Interactive Range Slider -->
+          <div class="space-y-2 pt-1 bg-[#18181d] p-3.5 rounded border border-white/5">
+            <div class="flex justify-between items-center text-[10px] font-mono font-bold uppercase tracking-wider text-neutral-400 px-1">
+              <span id="slider-label-0" class="text-amber-300 transition-colors font-bold">1. Light Scatter</span>
+              <span id="slider-label-1" class="text-neutral-400 transition-colors">2. Medium Custom</span>
+              <span id="slider-label-2" class="text-neutral-400 transition-colors">3. Heavy Flake-Out</span>
+              <span id="slider-label-3" class="text-neutral-400 transition-colors">4. LaunchPad™ Base</span>
+            </div>
+            <div class="relative px-1">
+              <input type="range" id="input-flake-finish-slider" min="0" max="3" step="1" value="1" class="w-full accent-amber-500 cursor-pointer h-2 bg-neutral-800 rounded-lg appearance-none">
+            </div>
+          </div>
+
+          <!-- 4 Step Cards for Click Selection & Live Information -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs" id="calc-finish-buttons">
+            <!-- Populated dynamically with exact grams/L, cup targets, and visual effects for current flake size -->
+          </div>
+
+          <!-- Live Specs Footnote: Gun Tip, PSI & Clearcoat Burial -->
+          <div id="calc-finish-level-note" class="p-3 bg-[#0a0a0d] border border-white/10 rounded font-mono text-[11px] text-neutral-300 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <!-- Dynamic advice -->
+          </div>
+        </div>
+
         <!-- Dynamic Live Spec & Surface Coverage Banner -->
         <div id="system-description" class="mt-5 pt-4 border-t border-[#27272a]">
           <!-- Rendered dynamically by JS -->
@@ -3974,7 +4032,7 @@
         <a href="#quick-guide-flake" class="mech-button-primary !py-2 !px-3.5 text-xs flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">menu_book</span> Dry Flake Guide
         </a>
-        <button onclick="window.openFlakeTDSModal ? window.openFlakeTDSModal() : (window.paintApp && window.paintApp.openFlakeTDSModal())" class="mech-btn-secondary !py-2 !px-3.5 text-xs flex items-center gap-1.5 cursor-pointer">
+        <button onclick="window.openFlakeTDSModal ? window.openFlakeTDSModal('guide') : (window.paintApp && window.paintApp.openFlakeTDSModal('guide'))" class="mech-btn-secondary !py-2 !px-3.5 text-xs flex items-center gap-1.5 cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">assignment</span> Flake TDS Matrix
         </button>
         <a href="assets/docs/KROMA_EDGE_MIRROR_SYSTEM_TDS.pdf" target="_blank" class="mech-btn-secondary !py-2 !px-3.5 text-xs flex items-center gap-1.5 cursor-pointer">
@@ -4171,7 +4229,7 @@
         <div class="mt-6 pt-4 border-t border-secondary flex flex-wrap justify-between items-center gap-2">
           <span class="font-mono text-xs text-secondary">Need exact gram ratios &amp; nozzle specs?</span>
           <div class="flex items-center gap-2">
-            <button onclick="window.openFlakeTDSModal ? window.openFlakeTDSModal() : (window.paintApp && window.paintApp.openFlakeTDSModal())" class="mech-button-primary !text-xs !py-1.5 !px-3 cursor-pointer flex items-center gap-1.5">
+            <button onclick="window.openFlakeTDSModal ? window.openFlakeTDSModal('guide') : (window.paintApp && window.paintApp.openFlakeTDSModal('guide'))" class="mech-button-primary !text-xs !py-1.5 !px-3 cursor-pointer flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[15px]">assignment</span> Open Flake TDS Modal ➡️
             </button>
             <button onclick="window.paintApp && window.paintApp.switchTab('tab-calculator', 'view-calculator')" class="mech-btn-secondary !text-xs !py-1.5 !px-3 cursor-pointer flex items-center gap-1.5">
@@ -6192,7 +6250,6 @@
         </div>
       </div>
     </div>
-  </div>
 
   <!-- ========================================================================= -->
   <!-- MODAL: AUTHORIZED TRADE & DEALER ACCESS (ZERO DISCOUNT DISCLOSURE) -->
@@ -7136,6 +7193,9 @@
             <div class="absolute bottom-2.5 left-2.5 flex gap-1">
               <span id="detail-stock-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 border border-emerald-500/60 text-emerald-300 font-mono text-[11px] font-bold tracking-wide backdrop-blur-md shadow-md">⚡ IN STOCK (UK DISPATCH)</span>
             </div>
+            <div class="absolute bottom-2.5 right-2.5 hidden sm:flex">
+              <span id="detail-gallery-active-caption" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/80 border border-white/20 text-neutral-200 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-md shadow-md"></span>
+            </div>
           </div>
 
           <!-- Product Gallery / Technical Swatches & Guide -->
@@ -7260,13 +7320,17 @@
             <button id="btn-detail-add-cart" class="mech-button-primary w-full !justify-center !py-3.5 !text-sm !font-black !tracking-wider shadow-[0_4px_14px_rgba(235,59,90,0.35)] hover:shadow-[0_6px_20px_rgba(235,59,90,0.5)] transition-all">
               + ADD TO PROJECT CART
             </button>
-            <button id="btn-detail-open-mix-calc" class="mech-btn-secondary w-full !justify-center !py-2.5 !text-xs text-slate-300 hover:text-white border-white/20">
+            <button id="btn-detail-open-flake-guide" class="mech-btn-secondary w-full !justify-center !py-2.5 !text-xs text-amber-300 hover:text-white border-amber-400/40 hover:border-amber-400 hidden cursor-pointer">
+              <span class="material-symbols-outlined text-[16px] text-amber-400">science</span>
+              <span class="font-bold">FLAKE KING TECHNICAL GUIDE &amp; FINISH MATRIX</span>
+            </button>
+            <button id="btn-detail-open-mix-calc" class="mech-btn-secondary w-full !justify-center !py-2.5 !text-xs text-slate-300 hover:text-white border-white/20 hidden cursor-pointer">
               <span class="material-symbols-outlined text-[16px] text-primary">calculate</span>
               <span>CALCULATE MIX RATIOS &amp; SCALE TARGETS</span>
             </button>
-            <button id="btn-detail-open-assembly-guide" class="mech-btn-secondary w-full !justify-center !py-2.5 !text-xs text-amber-300 hover:text-white border-amber-400/30 hover:border-amber-400 hidden">
-              <span class="material-symbols-outlined text-[16px] text-amber-400">menu_book</span>
-              <span>VIEW HOW TO USE &amp; ASSEMBLY GUIDE</span>
+            <button id="btn-detail-open-assembly-guide" class="mech-btn-secondary w-full !justify-center !py-2.5 !text-xs text-amber-300 hover:text-white border-amber-400/30 hover:border-amber-400 hidden cursor-pointer">
+              <span class="material-symbols-outlined text-[16px] text-amber-400">precision_manufacturing</span>
+              <span class="font-bold">GUN ASSEMBLY &amp; HARDWARE MANUAL</span>
             </button>
             <a id="btn-detail-view-full-pdp" href="product.html" class="w-full py-2.5 px-3 bg-surface-container border border-surface-container-high hover:border-primary-container text-on-surface hover:text-white rounded font-label-caps text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm">
               <span class="material-symbols-outlined text-[16px] text-primary-container">open_in_new</span>
@@ -7282,393 +7346,1173 @@
   <!-- FLAKE KING™ TECHNICAL DATA SHEET (TDS) & APPLICATION CENTER MODAL -->
   <!-- ========================================================================= -->
   <div id="modal-flake-tds" class="modal-overlay">
-    <div class="modal-box !max-w-[1060px] !max-h-[92vh] flex flex-col">
+    <div class="modal-box !max-w-[1100px] !max-h-[92vh] !p-0 overflow-hidden border border-[#27272a] rounded-lg shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.08)] bg-[#121215] flex flex-col">
+      <!-- Engineered Top Pinstripe -->
+      <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-[#dc2626] to-transparent"></div>
+
       <!-- Header -->
-      <div class="bg-surface-container-high p-4 border-b-2 border-secondary flex justify-between items-center flex-shrink-0">
+      <div class="bg-[#18181c] px-5 py-4 border-b border-[#27272a] flex justify-between items-center flex-shrink-0">
         <div class="flex items-center gap-3">
-          <span class="metal-spec-plate-red">FLAKE KING™ TECHNICAL CENTER</span>
-          <span class="font-label-xs text-xs text-primary font-bold hidden sm:inline">OFFICIAL FACTORY TDS &amp; USER GUIDES</span>
-          <span class="hidden md:inline-flex metal-spec-plate text-[10px] text-emerald-400 border-emerald-500/40">🇬🇧 UK MANUFACTURED • CE &amp; UKCA TOOLING</span>
+          <div class="w-9 h-9 rounded bg-red-950/40 border border-red-500/50 flex items-center justify-center text-red-400 shrink-0 shadow-[0_0_12px_rgba(220,38,38,0.25)]">
+            <span class="material-symbols-outlined text-[20px]">science</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">FLAKE KING™ TECHNICAL CENTER</span>
+              <span class="hidden sm:inline font-mono text-[11px] text-neutral-300 font-bold uppercase tracking-wider">Official Factory TDS &amp; Application Guides</span>
+              <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950/60 text-emerald-400 border border-emerald-500/40">🇬🇧 UK MANUFACTURED • CE &amp; UKCA TOOLING</span>
+            </div>
+            <span class="font-mono text-[11px] text-neutral-400">Dry Metal Flakes • Complete Wet Mixing Matrix • Gun Setups &amp; Clearcoat Burial</span>
+          </div>
         </div>
-        <button onclick="window.paintApp && window.paintApp.closeFlakeTDSModal()" class="text-secondary hover:text-primary transition-colors cursor-pointer">
-          <span class="material-symbols-outlined text-2xl">close</span>
+        <button onclick="window.paintApp && window.paintApp.closeFlakeTDSModal()" class="w-8 h-8 rounded flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/10 transition-all cursor-pointer" title="Close Modal">
+          <span class="material-symbols-outlined text-[20px]">close</span>
         </button>
       </div>
 
       <!-- Navigation Tab Switcher -->
-      <div class="flex items-center gap-2 border-b border-secondary/60 bg-surface-container-high px-4 sm:px-6 pt-2 overflow-x-auto flex-shrink-0">
-        <button id="tab-btn-flake-guns" onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('guns')" class="px-4 py-2.5 font-mono text-xs uppercase font-bold border-b-2 border-primary text-primary transition-colors flex items-center gap-2 cursor-pointer flex-shrink-0">
+      <div class="flex items-center gap-2 border-b border-[#27272a] bg-[#141418] px-4 sm:px-6 pt-2 overflow-x-auto flex-shrink-0">
+        <button id="tab-btn-flake-guns" onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('guns')" class="px-4 py-2.5 font-mono text-xs uppercase font-bold border-b-2 border-transparent text-neutral-400 hover:text-white hover:bg-white/5 rounded-t flex items-center gap-2 cursor-pointer flex-shrink-0 transition-colors">
           <span class="material-symbols-outlined text-[16px]">build</span>
-          <span>Flake King Guns • Assembly &amp; How To Use (TDS)</span>
+          <span>Spray Equipment • Dry Guns &amp; Wet Agitator System</span>
         </button>
-        <button id="tab-btn-flake-flakes" onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('flakes')" class="px-4 py-2.5 font-mono text-xs uppercase font-bold border-b-2 border-transparent text-secondary hover:text-white transition-colors flex items-center gap-2 cursor-pointer flex-shrink-0">
+        <button id="tab-btn-flake-guide" onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('guide')" class="px-4 py-2.5 font-mono text-xs uppercase font-bold border-b-2 border-red-500 text-white bg-red-950/40 rounded-t shadow-[0_0_12px_rgba(220,38,38,0.25)] flex items-center gap-2 cursor-pointer flex-shrink-0 transition-colors">
           <span class="material-symbols-outlined text-[16px]">science</span>
           <span>Dry Metal Flakes • Sizing &amp; Wet Mix Matrix</span>
         </button>
+        <button id="tab-btn-flake-specs" onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('specs')" class="px-4 py-2.5 font-mono text-xs uppercase font-bold border-b-2 border-transparent text-neutral-400 hover:text-white hover:bg-white/5 rounded-t flex items-center gap-2 cursor-pointer flex-shrink-0 transition-colors">
+          <span class="material-symbols-outlined text-[16px]">verified</span>
+          <span>Material Specs &amp; UV Compliance</span>
+        </button>
       </div>
 
-      <div class="p-5 md:p-7 overflow-y-auto space-y-6 bg-surface">
-        <!-- ========================================================================= -->
-        <!-- PANE 1: FLAKE KING GUNS (HOW TO USE, ASSEMBLY GUIDE & FACTORY PDF) -->
-        <!-- ========================================================================= -->
-        <div id="tab-pane-flake-guns" class="space-y-6">
-          <!-- Official Master Banner & 1-Click PDF Download -->
-          <div class="p-4 sm:p-5 rounded bg-surface-container-low border border-primary/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="metal-spec-plate-red !text-[10px]">DAS64 DESIGN LTD • UK</span>
-                <span class="text-emerald-400 font-mono text-[11px] font-bold">🇬🇧 MANUFACTURED IN BARNARD CASTLE, UK</span>
-              </div>
-              <h3 class="font-headline text-base sm:text-lg uppercase text-white font-bold">
-                Flake King 1000 / 1050 / 550 / 500 — Master Technical Manual &amp; Assembly Guide
-              </h3>
-              <p class="font-mono text-xs text-secondary mt-0.5">
-                Official factory assembly instructions, regulator torque safety rules, and dry flaking application protocol.
-              </p>
-            </div>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-shrink-0">
-              <a href="assets/docs/FLAKE_KING_1000_ASSEMBLY_INSTRUCTIONS.pdf" download="FLAKE_KING_1000_ASSEMBLY_INSTRUCTIONS.pdf" class="mech-button-primary !py-2.5 !px-4 text-xs font-mono font-bold flex items-center justify-center gap-2 shadow-[0_0_14px_rgba(235,59,90,0.4)] cursor-pointer">
-                <span class="material-symbols-outlined text-base">download</span>
-                <span>DOWNLOAD OFFICIAL 2-PAGE PDF</span>
-              </a>
-            </div>
-          </div>
+      <!-- Modal Content Panes -->
+      <div class="p-5 md:p-6 overflow-y-auto space-y-6 bg-[#121215] flex-1">
+<!-- ========================================================================= -->
+<!-- PANE 1: SPRAY EQUIPMENT & APPLICATION GUNS (DRY & WET AGITATOR SYSTEMS) -->
+<!-- ========================================================================= -->
+<div id="tab-pane-flake-guns" class="space-y-6 hidden">
 
-          <!-- Visual Foldout Leaflet Viewer (Master CS6 Artwork) -->
-          <div class="bg-surface-container-lowest border-2 border-secondary p-4 rounded">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-secondary/60">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-amber-400 text-lg">auto_stories</span>
-                <h4 class="font-headline text-sm uppercase text-white font-bold">Official Factory Leaflet (Master 2-Page Foldout)</h4>
-              </div>
-              <span class="metal-spec-plate text-[10px] text-sky-300">CLICK ANY PAGE TO OPEN FULL-RESOLUTION</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="border border-white/10 rounded overflow-hidden bg-black/60 p-2 group hover:border-primary/60 transition-all">
-                <div class="flex items-center justify-between mb-1.5 px-1 font-mono text-[10px] text-secondary">
-                  <span class="font-bold text-white uppercase">Side A: System Overview &amp; Lineup</span>
-                  <span class="text-amber-400 font-bold">Page 1</span>
-                </div>
-                <a href="assets/images/flake_king_1000_assembly_page1.png" target="_blank" class="block overflow-hidden rounded relative">
-                  <img src="assets/images/flake_king_1000_assembly_page1.png" alt="Flake King 1000 Assembly Page 1" class="w-full h-auto object-cover rounded group-hover:scale-[1.02] transition-transform duration-200">
-                  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <span class="mech-button-primary !py-1 !px-2.5 text-[10px]">Open Full Resolution &rarr;</span>
-                  </div>
-                </a>
-              </div>
-              <div class="border border-white/10 rounded overflow-hidden bg-black/60 p-2 group hover:border-primary/60 transition-all">
-                <div class="flex items-center justify-between mb-1.5 px-1 font-mono text-[10px] text-secondary">
-                  <span class="font-bold text-white uppercase">Side B: Assembly Steps &amp; Torque Warning</span>
-                  <span class="text-amber-400 font-bold">Page 2</span>
-                </div>
-                <a href="assets/images/flake_king_1000_assembly_page2.png" target="_blank" class="block overflow-hidden rounded relative">
-                  <img src="assets/images/flake_king_1000_assembly_page2.png" alt="Flake King 1000 Assembly Page 2" class="w-full h-auto object-cover rounded group-hover:scale-[1.02] transition-transform duration-200">
-                  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <span class="mech-button-primary !py-1 !px-2.5 text-[10px]">Open Full Resolution &rarr;</span>
-                  </div>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Hardware Specs Badges -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-amber-400 text-2xl mb-1">speed</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Operating Pressure</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">10 – 15 PSI (Fluidize)</div>
-              <div class="text-[10px] text-secondary">Max operating line 30 PSI</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-sky-400 text-2xl mb-1">airline_stops</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Pneumatic Connection</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">1/4" BSP Quick Connect</div>
-              <div class="text-[10px] text-secondary">Direct push-fit collar on FK500</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-emerald-400 text-2xl mb-1">handyman</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Dispersion Nozzles</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">3 Color-Coded Tips</div>
-              <div class="text-[10px] text-secondary">Fine, Medium, &amp; Wide spread</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-red-400 text-2xl mb-1">screen_rotation</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Articulated Barrel</div>
-              <div class="font-mono text-[11px] text-amber-400 font-bold">Self-Levelling Mode</div>
-              <div class="text-[10px] text-secondary">Or locked rigid via grub screw</div>
-            </div>
-          </div>
-
-          <!-- Assembly Tools Required Banner -->
-          <div class="bg-surface-container-high/60 border border-white/10 p-3.5 rounded font-mono text-xs flex flex-wrap items-center gap-2.5">
-            <span class="text-amber-400 font-bold uppercase flex items-center gap-1.5 mr-1">
-              <span class="material-symbols-outlined text-base">construction</span>
-              Assembly Tools Required:
-            </span>
-            <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">1.5mm Allen Key</span>
-            <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">12mm Spanner</span>
-            <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">13mm (1/2") Spanner</span>
-            <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">16mm (5/8") Spanner</span>
-            <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">20mm (3/4" AF) Spanner</span>
-          </div>
-
-          <!-- Step-by-Step Assembly Instructions & Safety Rules -->
-          <div class="space-y-4">
-            <!-- Step 1 -->
-            <div class="bg-surface-container-lowest border border-secondary p-4 rounded space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-primary/20 border border-primary/50 text-primary font-mono font-bold text-xs flex items-center justify-center">1</span>
-                <h5 class="font-headline text-sm uppercase text-white font-bold">Attaching the Barrel to the Gun</h5>
-              </div>
-              <p class="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                Unscrew the grub screw to allow you to gently push the gun adaptor into the barrel and tighten the grub screw using the <strong>1.5mm Allen key</strong>.
-              </p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
-                <div class="p-2.5 rounded bg-surface-container-low border border-white/10">
-                  <span class="text-emerald-400 font-bold block mb-1">Mode A — Self-Levelling Barrel:</span>
-                  <span class="text-secondary text-[11px]">Set the grub screw to a point where it holds the barrel in but still allows it to rotate around the adaptor. Essential for spraying curved bodywork, motorcycle tanks, and helmets without tilting the flake jar.</span>
-                </div>
-                <div class="p-2.5 rounded bg-surface-container-low border border-white/10">
-                  <span class="text-amber-400 font-bold block mb-1">Mode B — Rigid Locked Barrel:</span>
-                  <span class="text-secondary text-[11px]">Set the grub screw as far as it will go without stripping the Allen head to lock the barrel and gun completely rigid for fixed-angle panels and test sprays.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 2: Critical Safety Warning -->
-            <div class="bg-surface-container-lowest border-2 border-amber-500/60 p-4 rounded space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-mono font-bold text-xs flex items-center justify-center">2</span>
-                  <h5 class="font-headline text-sm uppercase text-amber-300 font-bold">Attaching the Air Regulator (CRITICAL TORQUE WARNING)</h5>
-                </div>
-                <span class="metal-spec-plate text-[10px] text-amber-400 border-amber-500/40">⚠️ PREVENT HANDLE SHEAR</span>
-              </div>
-              <div class="p-3 rounded bg-amber-950/30 border border-amber-500/40 text-xs font-mono text-amber-200 leading-relaxed">
-                <strong>Factory Safety Warning:</strong> We specifically chose a light ergonomic gun handle. Because of this, it is particularly important that you use a spanner on the handle nut when tightening the air regulator nut, so you <strong>do NOT shear the handle</strong> when tightening!
-              </div>
-              <ol class="space-y-1.5 font-mono text-xs text-neutral-300 list-decimal list-inside pl-1">
-                <li><strong>A.</strong> Screw the regulator nut by hand onto the air inlet at the base of the gun.</li>
-                <li><strong>B.</strong> Rotate the regulator around so you can easily see the dial gauge and adjust air pressure whilst using the gun.</li>
-                <li><strong>C.</strong> Place the <strong>13mm (1/2") spanner on the gun side nut</strong> and the <strong>16mm (5/8") spanner on the regulator nut</strong>. Restrain the gun "nut" whilst tightening the regulator nut up with the 16mm spanner.</li>
-              </ol>
-            </div>
-
-            <!-- Step 3 -->
-            <div class="bg-surface-container-lowest border border-secondary p-4 rounded space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-primary/20 border border-primary/50 text-primary font-mono font-bold text-xs flex items-center justify-center">3</span>
-                <h5 class="font-headline text-sm uppercase text-white font-bold">Attaching the Jar Assembly</h5>
-              </div>
-              <p class="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                Simply screw the lid directly to the flake valve. Hand tight is sufficient for standard use. For a permanent workshop fitting, apply lock seal to the connector thread, restrain the flake valve from turning using a <strong>20mm (3/4" AF) spanner</strong>, and tighten the jar lid connector with a <strong>12mm spanner</strong>.
-              </p>
-              <div class="p-2.5 rounded bg-surface-container-low border border-white/10 font-mono text-xs text-amber-300">
-                <strong>N.B. Operational Rule:</strong> When unscrewing the jar from the lid, <strong>always grip the lid</strong> so you do not unthread the valve assembly.
-              </div>
-            </div>
-
-            <!-- Step 4 -->
-            <div class="bg-surface-container-lowest border border-secondary p-4 rounded space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-primary/20 border border-primary/50 text-primary font-mono font-bold text-xs flex items-center justify-center">4</span>
-                <h5 class="font-headline text-sm uppercase text-white font-bold">Pneumatic Airline Connection &amp; Pressure Calibration</h5>
-              </div>
-              <p class="font-body-md text-xs text-on-surface-variant leading-relaxed">
-                Connect your Flake King 1000/1050/550 directly to either a quick-release European connector and airline or direct to an airline. Calibrate the regulator to <strong>10 – 15 PSI</strong> for dry fluidization. Never exceed 30 PSI.
-              </p>
-            </div>
-
-            <!-- Step 5 -->
-            <div class="bg-surface-container-low border border-primary/50 p-4 rounded space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-mono font-bold text-xs flex items-center justify-center">5</span>
-                <h5 class="font-headline text-sm uppercase text-emerald-400 font-bold">The Dry Flaking Application Protocol (How It Works)</h5>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs pt-1">
-                <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
-                  <div class="text-primary font-bold">Phase 1 • Wet Clear</div>
-                  <p class="text-neutral-300 text-[11px]">Spray your project with 1 full wet coat of 2K intercoat clear or binder.</p>
-                </div>
-                <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
-                  <div class="text-amber-400 font-bold">Phase 2 • Shoot Dry Flake</div>
-                  <p class="text-neutral-300 text-[11px]">While clear is wet, shoot dry flake at 10–15 PSI. Flake lays completely flat with zero clumping.</p>
-                </div>
-                <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
-                  <div class="text-emerald-400 font-bold">Phase 3 • Reclaim &amp; Topcoat</div>
-                  <p class="text-neutral-300 text-[11px]">Allow flash, blow off &amp; sweep unbonded flake for 100% reclaim. Seal with 2–3 wet 2K clear coats.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+  <!-- Dual Hardware Navigation Header -->
+  <div class="p-3 bg-[#141418] border border-white/10 rounded-lg flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-400 text-xl">precision_manufacturing</span>
+      <div>
+        <div class="font-headline text-xs sm:text-sm text-white uppercase font-bold tracking-wide">
+          Official Equipment &amp; Gun Engineering Center
         </div>
-
-        <!-- ========================================================================= -->
-        <!-- PANE 2: FLAKE JARS (SIZING MATRIX & WET MIX GUIDE) -->
-        <!-- ========================================================================= -->
-        <div id="tab-pane-flake-flakes" class="space-y-6 hidden">
-          <!-- Quick Specs Badges Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-amber-400 text-2xl mb-1">wb_sunny</span>
-              <div class="font-headline text-xs text-on-surface uppercase">UV Lightfastness</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">18-Mo Miami Sun Test</div>
-              <div class="text-[10px] text-secondary">Zero colour/brilliance loss</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-sky-400 text-2xl mb-1">science</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Solvent Proof</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">MEK, MIBK, Alcohols</div>
-              <div class="text-[10px] text-secondary">Aqueous &amp; Urethane Stable</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-blue-400 text-2xl mb-1">water_drop</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Water Proof</div>
-              <div class="font-mono text-[11px] text-emerald-400 font-bold">100% Aqueous Safe</div>
-              <div class="text-[10px] text-secondary">Zero bleed or migration</div>
-            </div>
-            <div class="bg-surface-container-low border border-secondary p-3 text-center rounded">
-              <span class="material-symbols-outlined text-red-400 text-2xl mb-1">device_thermostat</span>
-              <div class="font-headline text-xs text-on-surface uppercase">Max Temperature</div>
-              <div class="font-mono text-[11px] text-amber-400 font-bold">177°C / 350°F</div>
-              <div class="text-[10px] text-secondary">Thermoset Coated PET</div>
-            </div>
-          </div>
-
-          <!-- Wet Spraying Mixing Ratios & Gun Sizing Matrix Table -->
-          <div class="bg-surface-container-lowest border-2 border-secondary p-4 rounded">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-secondary/60">
-              <div>
-                <h3 class="font-headline text-base uppercase text-primary flex items-center gap-2">
-                  <span class="material-symbols-outlined text-lg">format_paint</span>
-                  Wet Spraying Mixing Ratios &amp; Gun Nozzle Sizing Guide
-                </h3>
-                <p class="font-mono text-xs text-secondary">Guideline mix ratio of Flake King™ Metal Flake per 1,000 ml (1L) of catalysed clear coat or carrier binder.</p>
-              </div>
-              <span class="metal-spec-plate text-[10px] text-amber-300 font-bold self-start sm:self-auto">FACTORY GUIDELINES</span>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left font-mono text-xs border-collapse">
-                <thead>
-                  <tr class="bg-surface-container-high text-secondary border-b border-secondary">
-                    <th class="p-2.5 uppercase font-bold text-on-surface">Flake Size</th>
-                    <th class="p-2.5 uppercase font-bold text-on-surface">Micron / Inch</th>
-                    <th class="p-2.5 uppercase font-bold text-on-surface">Minimum Spray Gun / Airbrush Tip</th>
-                    <th class="p-2.5 uppercase font-bold text-primary text-right">Guideline Mix Ratio</th>
-                    <th class="p-2.5 uppercase font-bold text-on-surface text-center">Action</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-secondary/40">
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">Ultra Small</td>
-                    <td class="p-2.5 text-secondary">50 µm / .002"</td>
-                    <td class="p-2.5 text-emerald-400">Any Size Spray Gun and Airbrush (0.3mm+)</td>
-                    <td class="p-2.5 text-right font-bold text-primary">30g / 1,000 ml <span class="text-secondary text-[11px] block">(3g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_002'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">Small</td>
-                    <td class="p-2.5 text-secondary">100 µm / .004"</td>
-                    <td class="p-2.5 text-emerald-400">Spray Gun 1.2mm | Airbrush 0.5mm</td>
-                    <td class="p-2.5 text-right font-bold text-primary">40g / 1,000 ml <span class="text-secondary text-[11px] block">(4g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_004'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">Medium</td>
-                    <td class="p-2.5 text-secondary">200 µm / .008"</td>
-                    <td class="p-2.5 text-amber-400">Spray Gun 1.4mm <span class="text-[10px] text-secondary block">(Airbrush dry only via FOM500)</span></td>
-                    <td class="p-2.5 text-right font-bold text-primary">60g / 1,000 ml <span class="text-secondary text-[11px] block">(6g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_008'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">Large</td>
-                    <td class="p-2.5 text-secondary">375 µm / .015"</td>
-                    <td class="p-2.5 text-amber-400">Spray Gun 1.8mm <span class="text-[10px] text-secondary block">(Airbrush dry only via FOM500)</span></td>
-                    <td class="p-2.5 text-right font-bold text-primary">80g / 1,000 ml <span class="text-secondary text-[11px] block">(8g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_015'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">X Large</td>
-                    <td class="p-2.5 text-secondary">625 µm / .025"</td>
-                    <td class="p-2.5 text-amber-400">Spray Gun 2.2mm <span class="text-[10px] text-secondary block">(Airbrush dry only via FOM500)</span></td>
-                    <td class="p-2.5 text-right font-bold text-primary">100g / 1,000 ml <span class="text-secondary text-[11px] block">(10g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_025'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-surface-container-low/50">
-                    <td class="p-2.5 font-bold text-white">DXL</td>
-                    <td class="p-2.5 text-secondary">1025 µm / .040"</td>
-                    <td class="p-2.5 text-rose-400">Spray Gun 2.5mm <span class="text-[10px] text-rose-300 block">(Dry Gun FOM500 / 1000 strongly recommended)</span></td>
-                    <td class="p-2.5 text-right font-bold text-primary">150g / 1,000 ml <span class="text-secondary text-[11px] block">(15g / 100ml)</span></td>
-                    <td class="p-2.5 text-center">
-                      <button onclick="window.paintApp.openQuickMixModal('flake_king_wet_040'); window.paintApp.closeFlakeTDSModal();" class="mech-btn-secondary !text-[10px] !py-1 !px-2">Mix Calc</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Dry vs Wet Application Benefits -->
-          <div class="bg-surface-container-low border border-secondary p-4 rounded">
-            <h4 class="font-headline text-sm uppercase text-amber-400 mb-2 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">info</span>
-              Why Flake King™ Strongly Recommends Dry Application:
-            </h4>
-            <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-body-md text-on-surface-variant list-disc list-inside">
-              <li><strong class="text-white">Minimises flake usage:</strong> High transfer efficiency direct to wet binder.</li>
-              <li><strong class="text-white">Reduces clear coat volume:</strong> Avoids thick resin carrier overloading.</li>
-              <li><strong class="text-white">Eliminates sagging &amp; failure:</strong> Prevents heavy flake-laden clear sagging.</li>
-              <li><strong class="text-white">Huge time savings:</strong> Saves 2-3 days on a motorcycle and up to 1 week on a car.</li>
-              <li><strong class="text-white">Effortless clean-up:</strong> Dry excess flake simply brushes or blows off.</li>
-              <li><strong class="text-white">Zero cross-contamination:</strong> Clear guns stay 100% flake-free for future jobs.</li>
-            </ul>
-          </div>
-
-          <!-- Detailed TDS Technical Notes & Limitations -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-surface-container-lowest border border-secondary p-4 rounded font-mono text-xs space-y-2">
-              <div class="font-headline text-xs uppercase text-primary font-bold">Physical &amp; Quality Specifications</div>
-              <p><span class="text-secondary">Composition:</span> Precision vacuum-metallized Polyethylene Terephthalate (PET) film with thermoset protective coating.</p>
-              <p><span class="text-secondary">Suspension:</span> Lower specific gravity than liquid mediums ensures uniform suspension without rapid settling.</p>
-              <p><span class="text-secondary">Adhesion Testing:</span> Passed Cellophane tape strip test, 180° fold/crease test, and wrinkle test without delamination.</p>
-              <p><span class="text-secondary">Quality Control:</span> Multi-stage sieved screens to guarantee uniform particle geometry and eliminate oversized flakes.</p>
-            </div>
-
-            <div class="bg-surface-container-lowest border border-secondary p-4 rounded font-mono text-xs space-y-2">
-              <div class="font-headline text-xs uppercase text-amber-400 font-bold">Limitations &amp; Handling Precautions</div>
-              <p><span class="text-secondary">Exposed Aluminum Edge:</span> Minute cut edges have exposed aluminum. Contact with aggressive caustics or strong alkaline strippers should be monitored.</p>
-              <p><span class="text-secondary">Sulfuric Acid:</span> Concentrated sulfuric acid will cause separation of the coating from the foil.</p>
-              <p><span class="text-secondary">Experience Testing:</span> Flake King™ flakes should be experience-tested in your target clear/resin system prior to production.</p>
-            </div>
-          </div>
+        <div class="font-mono text-[10px] text-neutral-400">
+          Compare the Flake King Dry Pneumatic Guns &amp; The Atawi × Iwata Wet Agitator System
         </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="#section-wet-gun-system-index" class="px-3 py-1.5 rounded bg-red-950/60 border border-red-500/50 text-red-300 hover:text-white font-mono text-xs font-bold transition-colors">
+        Wet System (Iwata)
+      </a>
+      <a href="#section-dry-gun-system-index" class="px-3 py-1.5 rounded bg-neutral-900 border border-white/20 text-neutral-300 hover:text-white font-mono text-xs font-bold transition-colors">
+        Dry Guns (FK1000)
+      </a>
+    </div>
+  </div>
 
-        <!-- Manufacturer Registered Footer -->
-        <div class="border-t border-secondary/60 pt-4 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] font-mono text-secondary">
-          <div>
-            <span class="text-white font-bold">Registered Office:</span> DAS64 Design Ltd., Barnard Castle, DL12 9DW, UK | Tel: +44 (0)1833 650 353
+  <!-- Atawi × Anest Iwata Wet Master System -->
+  <div id="section-wet-gun-system-index" class="space-y-4">
+    <div class="p-4 sm:p-5 rounded-lg bg-gradient-to-br from-[#16161a] to-[#121215] border border-red-500/50 shadow-md">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-900 text-white border border-white/20 uppercase tracking-widest">ATAWI × ANEST IWATA</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">BLACK EDITION MASTER GUN</span>
+            <span class="text-amber-400 font-mono text-[11px] font-bold">★ PATENTED GRAVITY CUP AGITATOR</span>
           </div>
-          <div class="flex gap-3">
-            <a href="https://www.flakeking.com" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">www.flakeking.com</a>
-            <button onclick="window.print()" class="text-white hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
-              <span class="material-symbols-outlined text-sm">print</span> Print TDS
-            </button>
+          <h3 class="font-headline text-lg sm:text-xl uppercase text-white font-bold tracking-wide">
+            Multi-Caliber Wet Spray Gun System &amp; Precision Flight Case
+          </h3>
+          <p class="font-mono text-xs text-neutral-300 mt-1 max-w-3xl leading-relaxed">
+            The definitive all-in-one wet finishing weapon. Engineered in stealth black with dual Iwata &amp; Atawi engravings, featuring a patented anti-clog cup agitator that maintains heavy flakes in suspension without settling, bridging, or nozzle blockage.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-shrink-0">
+          <div class="px-3.5 py-2 rounded bg-black/60 border border-amber-500/40 text-center font-mono">
+            <div class="text-[10px] text-amber-400 uppercase font-bold">PACKAGED IN</div>
+            <div class="text-xs text-white font-bold">Custom Flight Case</div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- The 5 Master Fluid Calibers -->
+    <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#27272a] pb-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-red-500 text-xl">tune</span>
+          <h4 class="font-headline text-sm uppercase text-white font-bold">The 5 Master Fluid Calibers (Every Stage in 1 Gun)</h4>
+        </div>
+        <span class="font-mono text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/40">1.3mm TO 3.5mm MULTI-FLUID CAPABILITY</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 font-mono text-xs">
+        <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1.5 hover:border-red-500/50 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-red-600/30 border border-red-500/50 text-red-400 font-bold text-xs">1.3 mm</span>
+            <span class="text-[10px] text-neutral-400 font-bold">18–22 PSI</span>
+          </div>
+          <div class="text-white font-bold text-xs uppercase pt-0.5">Basecoats &amp; Candies</div>
+          <p class="text-neutral-400 text-[11px] leading-relaxed">
+            Precision basecoats, metallics, transparent candy dyes, and fine pearl mid-coats. Atomizes tight graphic fades with zero mottling.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1.5 hover:border-sky-500/50 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-sky-600/30 border border-sky-500/50 text-sky-300 font-bold text-xs">1.4 mm</span>
+            <span class="text-[10px] text-neutral-400 font-bold">22–26 PSI</span>
+          </div>
+          <div class="text-white font-bold text-xs uppercase pt-0.5">Clear &amp; Flake Burial</div>
+          <p class="text-neutral-400 text-[11px] leading-relaxed">
+            Dedicated clearcoat aircap for high-solids 2K polyurethane clears. Glass-flat leveling that buries flake edges with minimum orange peel.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1.5 hover:border-amber-500/50 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-amber-600/30 border border-amber-500/50 text-amber-300 font-bold text-xs">1.8 mm</span>
+            <span class="text-[10px] text-neutral-400 font-bold">20–24 PSI</span>
+          </div>
+          <div class="text-white font-bold text-xs uppercase pt-0.5">Primers &amp; Micro Flake</div>
+          <p class="text-neutral-400 text-[11px] leading-relaxed">
+            High-build 2K surfacers, sealers, and wet-sprayed .004" (100µm) micro flakes. Rapid deposit rate with smooth particle orientation.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1.5 hover:border-purple-500/50 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-purple-600/30 border border-purple-500/50 text-purple-300 font-bold text-xs">2.5 mm</span>
+            <span class="text-[10px] text-neutral-400 font-bold">24–28 PSI</span>
+          </div>
+          <div class="text-white font-bold text-xs uppercase pt-0.5">Standard &amp; Bass Boat</div>
+          <p class="text-neutral-400 text-[11px] leading-relaxed">
+            The custom shop workhorse for .008" mini flake, .015" standard, and .025" bass boat flake slurries without throat choking.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1.5 hover:border-emerald-500/50 transition-colors">
+          <div class="flex items-center justify-between">
+            <span class="px-2 py-0.5 rounded bg-emerald-600/30 border border-emerald-500/50 text-emerald-300 font-bold text-xs">3.5 mm</span>
+            <span class="text-[10px] text-neutral-400 font-bold">Agitator Cup</span>
+          </div>
+          <div class="text-white font-bold text-xs uppercase pt-0.5">Monster Flake (.040"+)</div>
+          <p class="text-neutral-400 text-[11px] leading-relaxed">
+            Massive bore fluid setup paired with the patented cup agitator. Conquers .040"+ monster flake wet slurry without bridging or tip blockage.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patented Cup Agitator Mechanism & Heavy-Duty Flight Case Features -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg space-y-2.5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-xl">cyclone</span>
+          <h4 class="font-headline text-sm uppercase text-white font-bold">Patented Gravity Cup Agitator Mechanism</h4>
+        </div>
+        <p class="font-mono text-xs text-neutral-300 leading-relaxed">
+          Polyester and aluminum flakes have higher specific gravity than liquid clear resin, causing rapid settling in the cup throat within 30 seconds. The patented internal agitator mechanism continuously fluidizes the flake suspension right above the fluid nozzle.
+        </p>
+        <div class="p-2.5 rounded bg-[#121215] border border-white/10 font-mono text-[11px] space-y-1 text-neutral-300">
+          <div class="text-emerald-400 font-bold">✓ 100% Clog-Free Operation:</div>
+          <div>Eliminates particle bridging, sudden spitting clusters, and irregular spray patterns during long passes on car roofs, hoods, and boat hulls.</div>
+        </div>
+      </div>
+
+      <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg space-y-2.5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-sky-400 text-xl">luggage</span>
+          <h4 class="font-headline text-sm uppercase text-white font-bold">Custom Heavy-Duty Flight Case Protection</h4>
+        </div>
+        <p class="font-mono text-xs text-neutral-300 leading-relaxed">
+          Supplied in an ultra-rugged matte black flight case with custom high-density closed-cell EVA foam cradles. Engineered specifically for professional workshop environments to protect precision fluid setups from drops, dirt, and solvent breakdown.
+        </p>
+        <div class="p-2.5 rounded bg-[#121215] border border-white/10 font-mono text-[11px] space-y-1 text-neutral-300">
+          <div class="text-sky-300 font-bold">✓ Precision Die-Cut &amp; Labeled Slots:</div>
+          <div>Individual laser-etched slots for each needle, nozzle, aircap (1.3 to 3.5mm), the patented agitator cup, teardown spanners, and maintenance tools.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Matrix: Dry vs. Wet -->
+    <div class="bg-[#141418] border border-white/10 p-4 rounded-lg shadow-sm space-y-3">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-lg">balance</span>
+          <h4 class="font-headline text-sm uppercase text-white font-bold">Which System Should You Use? (Dry vs. Wet Decision Matrix)</h4>
+        </div>
+        <span class="font-mono text-[10px] text-neutral-400 uppercase">Booth Workflow Guide</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs">
+        <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-red-400 font-bold uppercase">Flake King Dry Gun (FK1000 / FK500)</span>
+            <span class="text-[10px] text-neutral-400">Dry into Wet Clear</span>
+          </div>
+          <ul class="space-y-1 text-neutral-300 text-[11px] list-disc list-inside">
+            <li><strong>Best For:</strong> Maximum sparkle reflection, wall-to-wall 100% flake saturation, and zero clearcoat carrier buildup.</li>
+            <li><strong>Zero Waste:</strong> 100% of dry overspray can be swept up and reclaimed from the booth floor.</li>
+            <li><strong>No Cleanout:</strong> Flake never touches the inside of a spray gun, eliminating flake contamination in clearcoat guns.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-amber-300 font-bold uppercase">Atawi × Iwata Wet Agitator Gun</span>
+            <span class="text-[10px] text-neutral-400">Suspended in Carrier</span>
+          </div>
+          <ul class="space-y-1 text-neutral-300 text-[11px] list-disc list-inside">
+            <li><strong>Best For:</strong> Fades, blends, multi-color tapeouts, candy mid-coats, and high-production commercial panels.</li>
+            <li><strong>Patented Agitator:</strong> Flakes stay perfectly fluidized in suspension throughout the entire spray cycle.</li>
+            <li><strong>Complete Modular System:</strong> 1 gun handles basecoats, clear burial, micro flake, and monster flake via the flight case setups.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <!-- Flake King Dry Guns Assembly & Leaflet Manual -->
+  <div id="section-dry-gun-system-index" class="pt-4 border-t border-[#27272a] space-y-6">
+  <!-- Official Master Banner & 1-Click PDF Download -->
+  <div class="p-4 sm:p-5 rounded-lg bg-[#16161a] border border-red-500/40 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">DAS64 DESIGN LTD • UK</span>
+        <span class="text-emerald-400 font-mono text-[11px] font-bold">🇬🇧 MANUFACTURED IN BARNARD CASTLE, UK</span>
+      </div>
+      <h3 class="font-headline text-base sm:text-lg uppercase text-white font-bold">
+        Flake King 1000 / 1050 / 550 / 500 — Master Technical Manual &amp; Assembly Guide
+      </h3>
+      <p class="font-mono text-xs text-neutral-400 mt-0.5">
+        Official factory assembly instructions, regulator torque safety rules, and dry flaking application protocol.
+      </p>
+    </div>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-shrink-0">
+      <a href="assets/docs/FLAKE_KING_1000_ASSEMBLY_INSTRUCTIONS.pdf" download="FLAKE_KING_1000_ASSEMBLY_INSTRUCTIONS.pdf" class="px-4 py-2.5 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded text-xs font-mono font-bold flex items-center justify-center gap-2 shadow-[0_2px_10px_rgba(220,38,38,0.35)] cursor-pointer transition-all">
+        <span class="material-symbols-outlined text-base">download</span>
+        <span>DOWNLOAD OFFICIAL 2-PAGE PDF</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Visual Foldout Leaflet Viewer (Master CS6 Artwork) -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-[#27272a]">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-amber-400 text-lg">auto_stories</span>
+        <h4 class="font-headline text-sm uppercase text-white font-bold">Official Factory Leaflet (Master 2-Page Foldout)</h4>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-800 text-sky-300 border border-sky-500/30">CLICK ANY PAGE TO OPEN FULL-RESOLUTION</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="border border-white/10 rounded-lg overflow-hidden bg-black/60 p-2 group hover:border-red-500/60 transition-all">
+        <div class="flex items-center justify-between mb-1.5 px-1 font-mono text-[10px] text-neutral-400">
+          <span class="font-bold text-white uppercase">Side A: System Overview &amp; Lineup</span>
+          <span class="text-amber-400 font-bold">Page 1</span>
+        </div>
+        <a href="assets/images/flake_king_1000_assembly_page1.png" target="_blank" class="block overflow-hidden rounded relative">
+          <img src="assets/images/flake_king_1000_assembly_page1.png" alt="Flake King 1000 Assembly Page 1" class="w-full h-auto object-cover rounded group-hover:scale-[1.02] transition-transform duration-200">
+          <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+            <span class="px-2.5 py-1 bg-red-600 text-white font-mono font-bold rounded text-[10px]">Open Full Resolution &rarr;</span>
+          </div>
+        </a>
+      </div>
+      <div class="border border-white/10 rounded-lg overflow-hidden bg-black/60 p-2 group hover:border-red-500/60 transition-all">
+        <div class="flex items-center justify-between mb-1.5 px-1 font-mono text-[10px] text-neutral-400">
+          <span class="font-bold text-white uppercase">Side B: Assembly Steps &amp; Torque Warning</span>
+          <span class="text-amber-400 font-bold">Page 2</span>
+        </div>
+        <a href="assets/images/flake_king_1000_assembly_page2.png" target="_blank" class="block overflow-hidden rounded relative">
+          <img src="assets/images/flake_king_1000_assembly_page2.png" alt="Flake King 1000 Assembly Page 2" class="w-full h-auto object-cover rounded group-hover:scale-[1.02] transition-transform duration-200">
+          <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+            <span class="px-2.5 py-1 bg-red-600 text-white font-mono font-bold rounded text-[10px]">Open Full Resolution &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Hardware Specs Badges -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-amber-400 text-2xl mb-1">speed</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Operating Pressure</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">10 – 15 PSI (Fluidize)</div>
+      <div class="text-[10px] text-neutral-400">Max operating line 30 PSI</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-sky-400 text-2xl mb-1">airline_stops</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Pneumatic Connection</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">1/4" BSP Quick Connect</div>
+      <div class="text-[10px] text-neutral-400">Direct push-fit collar on FK500</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-emerald-400 text-2xl mb-1">handyman</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Dispersion Nozzles</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">3 Color-Coded Tips</div>
+      <div class="text-[10px] text-neutral-400">Fine, Medium, &amp; Wide spread</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-red-400 text-2xl mb-1">screen_rotation</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Articulated Barrel</div>
+      <div class="font-mono text-[11px] text-amber-400 font-bold">Self-Levelling Mode</div>
+      <div class="text-[10px] text-neutral-400">Or locked rigid via grub screw</div>
+    </div>
+  </div>
+
+  <!-- Assembly Tools Required Banner -->
+  <div class="bg-[#141418] border border-white/10 p-3.5 rounded-lg font-mono text-xs flex flex-wrap items-center gap-2.5">
+    <span class="text-amber-400 font-bold uppercase flex items-center gap-1.5 mr-1">
+      <span class="material-symbols-outlined text-base">construction</span>
+      Assembly Tools Required:
+    </span>
+    <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">1.5mm Allen Key</span>
+    <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">12mm Spanner</span>
+    <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">13mm (1/2") Spanner</span>
+    <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">16mm (5/8") Spanner</span>
+    <span class="px-2.5 py-1 rounded bg-black/60 border border-white/10 text-white font-bold">20mm (3/4" AF) Spanner</span>
+  </div>
+
+  <!-- Step-by-Step Assembly Instructions & Safety Rules -->
+  <div class="space-y-4">
+    <!-- Step 1 -->
+    <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg space-y-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-red-950/60 border border-red-500/60 text-red-400 font-mono font-bold text-xs flex items-center justify-center">1</span>
+        <h5 class="font-headline text-sm uppercase text-white font-bold">Attaching the Barrel to the Gun</h5>
+      </div>
+      <p class="font-mono text-xs text-neutral-300 leading-relaxed">
+        Unscrew the grub screw to allow you to gently push the gun adaptor into the barrel and tighten the grub screw using the <strong>1.5mm Allen key</strong>.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
+        <div class="p-2.5 rounded bg-[#121215] border border-white/10">
+          <span class="text-emerald-400 font-bold block mb-1">Mode A — Self-Levelling Barrel:</span>
+          <span class="text-neutral-400 text-[11px]">Set grub screw to hold barrel but allow rotation around adaptor. Essential for curved bodywork, motorcycle tanks, and helmets without tilting the flake jar.</span>
+        </div>
+        <div class="p-2.5 rounded bg-[#121215] border border-white/10">
+          <span class="text-amber-400 font-bold block mb-1">Mode B — Rigid Locked Barrel:</span>
+          <span class="text-neutral-400 text-[11px]">Set grub screw as far as it will go without stripping Allen head to lock barrel rigid for fixed-angle panels and test sprays.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Critical Safety Warning -->
+    <div class="bg-[#16161a] border-2 border-amber-500/60 p-4 rounded-lg space-y-3 shadow-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-mono font-bold text-xs flex items-center justify-center">2</span>
+          <h5 class="font-headline text-sm uppercase text-amber-300 font-bold">Attaching the Air Regulator (CRITICAL TORQUE WARNING)</h5>
+        </div>
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950/60 text-amber-300 border border-amber-500/40">⚠️ PREVENT HANDLE SHEAR</span>
+      </div>
+      <div class="p-3 rounded bg-amber-950/30 border border-amber-500/40 text-xs font-mono text-amber-200 leading-relaxed">
+        <strong>Factory Safety Warning:</strong> We specifically chose a light ergonomic gun handle. Because of this, it is particularly important that you use a spanner on the handle nut when tightening the air regulator nut, so you <strong>do NOT shear the handle</strong> when tightening!
+      </div>
+      <ol class="space-y-1.5 font-mono text-xs text-neutral-300 list-decimal list-inside pl-1">
+        <li><strong>A.</strong> Screw the regulator nut by hand onto the air inlet at the base of the gun.</li>
+        <li><strong>B.</strong> Rotate regulator so you can easily see the dial gauge and adjust pressure whilst spraying.</li>
+        <li><strong>C.</strong> Place <strong>13mm (1/2") spanner on the gun nut</strong> and <strong>16mm (5/8") spanner on regulator nut</strong>. Restrain gun nut whilst tightening regulator nut.</li>
+      </ol>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg space-y-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-red-950/60 border border-red-500/60 text-red-400 font-mono font-bold text-xs flex items-center justify-center">3</span>
+        <h5 class="font-headline text-sm uppercase text-white font-bold">Attaching the Jar Assembly</h5>
+      </div>
+      <p class="font-mono text-xs text-neutral-300 leading-relaxed">
+        Screw lid directly to flake valve. Hand tight is sufficient. For permanent workshop fitting, apply lock seal, restrain valve using <strong>20mm spanner</strong>, and tighten connector with <strong>12mm spanner</strong>.
+      </p>
+      <div class="p-2.5 rounded bg-[#121215] border border-white/10 font-mono text-xs text-amber-300">
+        <strong>N.B. Operational Rule:</strong> When unscrewing jar from lid, <strong>always grip the lid</strong> so you do not unthread the valve assembly.
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg space-y-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-red-950/60 border border-red-500/60 text-red-400 font-mono font-bold text-xs flex items-center justify-center">4</span>
+        <h5 class="font-headline text-sm uppercase text-white font-bold">Airline Connection &amp; Pressure Calibration</h5>
+      </div>
+      <p class="font-mono text-xs text-neutral-300 leading-relaxed">
+        Connect Flake King directly to quick-release European connector or airline. Calibrate regulator to <strong>10 – 15 PSI</strong> for dry fluidization. Never exceed 30 PSI.
+      </p>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="bg-[#16161a] border border-emerald-500/50 p-4 rounded-lg space-y-2 shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-mono font-bold text-xs flex items-center justify-center">5</span>
+        <h5 class="font-headline text-sm uppercase text-emerald-400 font-bold">The Dry Flaking Application Protocol (How It Works)</h5>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs pt-1">
+        <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
+          <div class="text-red-400 font-bold">Phase 1 • Wet Clear</div>
+          <p class="text-neutral-300 text-[11px]">Spray your project with 1 full wet coat of 2K intercoat clear or binder.</p>
+        </div>
+        <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
+          <div class="text-amber-400 font-bold">Phase 2 • Shoot Dry Flake</div>
+          <p class="text-neutral-300 text-[11px]">While clear is wet, shoot dry flake at 10–15 PSI. Flake lays completely flat with zero clumping.</p>
+        </div>
+        <div class="p-3 rounded bg-black/40 border border-white/10 space-y-1">
+          <div class="text-emerald-400 font-bold">Phase 3 • Reclaim &amp; Topcoat</div>
+          <p class="text-neutral-300 text-[11px]">Allow flash, blow off &amp; sweep unbonded flake for 100% reclaim. Seal with 2–3 wet 2K clear coats.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PANE 2: THE ULTIMATE FLAKE KING TECHNICAL MIXING & APPLICATION GUIDE -->
+<!-- ========================================================================= -->
+<div id="tab-pane-flake-guide" class="space-y-6">
+
+  <!-- 4 Laboratory Performance Cards (Immediate Booth Confidence) -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-amber-400 text-2xl mb-1">wb_sunny</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">UV Lightfastness</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">18-Mo Miami Sun Test</div>
+      <div class="text-[10px] text-neutral-400">Zero colour/brilliance loss</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-sky-400 text-2xl mb-1">science</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Solvent Proof</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">MEK, MIBK, Alcohols</div>
+      <div class="text-[10px] text-neutral-400">Aqueous &amp; Urethane Stable</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-blue-400 text-2xl mb-1">water_drop</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Water Proof</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">100% Aqueous Safe</div>
+      <div class="text-[10px] text-neutral-400">Zero bleed or migration</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-rose-400 text-2xl mb-1">device_thermostat</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Max Temperature</div>
+      <div class="font-mono text-[11px] text-amber-400 font-bold">177°C / 350°F</div>
+      <div class="text-[10px] text-neutral-400">Thermoset Coated PET</div>
+    </div>
+  </div>
+
+  <!-- Master Guide Hero Banner -->
+  <div class="p-4 sm:p-5 rounded-lg bg-[#16161a] border border-red-500/40 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">FLAKE KING™ 2026 BENCHMARK</span>
+        <span class="text-emerald-400 font-mono text-[11px] font-bold">🇬🇧 FACTORY SPECIFICATION MANUAL</span>
+      </div>
+      <h3 class="font-headline text-base sm:text-lg uppercase text-white font-bold">
+        The Ultimate Flake King Technical Mixing &amp; Application Guide
+      </h3>
+      <p class="font-mono text-xs text-neutral-400 mt-0.5">
+        Complete Finish-Dependent Mixing Ratios, Carrier Systems, Gun Setups, and Clearcoat Burial Schedules.
+      </p>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="window.print()" class="px-3 py-2 bg-[#121215] hover:bg-white/5 border border-white/15 text-neutral-300 hover:text-white rounded text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-sm">print</span>
+        <span>PRINT GUIDE</span>
+      </button>
+      <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-4 py-2 bg-[#dc2626] hover:bg-[#b91c1c] text-white rounded text-xs font-mono font-bold flex items-center gap-1.5 shadow-[0_2px_10px_rgba(220,38,38,0.35)] cursor-pointer" title="View Dry &amp; Wet Gun Systems">
+        <span class="material-symbols-outlined text-sm">precision_manufacturing</span>
+        <span>GUN SETUPS &amp; HARDWARE</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Section 01: Master Reference Matrix -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#27272a] pb-3">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 01</span>
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 text-neutral-300 border border-white/10 uppercase tracking-wider">WET SPRAYING MATRIX</span>
+        </div>
+        <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg text-red-500">grid_on</span>
+          Particle Size vs. Complete Finish-Dependent Mixing Ratios
+        </h4>
+        <p class="font-mono text-xs text-neutral-400 mt-0.5">
+          Guideline mix ratios of Flake King™ Dry Flakes per 1,000 ml (1L) RTS carrier, complete by finish level.
+        </p>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-sky-950/60 text-sky-300 border border-sky-500/30">2K Clear (2:1)</span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-950/60 text-amber-300 border border-amber-500/30">1K Solvent (1:1)</span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-950/60 text-cyan-300 border border-cyan-500/30">FK50 Water RTS</span>
+        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">LaunchPad™ (1:1)</span>
+      </div>
+    </div>
+
+    <!-- Matrix Table with Complete Finish Ratios -->
+    <div class="overflow-x-auto border border-[#27272a] rounded-md bg-[#0e0e12]">
+      <table class="w-full text-left font-mono text-xs border-collapse">
+        <thead>
+          <tr class="bg-[#18181c] text-neutral-400 border-b border-[#27272a] text-[10px] uppercase font-semibold">
+            <th class="p-2.5 text-white">Particle Class</th>
+            <th class="p-2.5 text-neutral-300">Micron / Inch</th>
+            <th class="p-2.5 text-amber-300">Min Spray Gun / Airbrush Tip</th>
+            <th class="p-2.5 text-neutral-300">Light Scatter</th>
+            <th class="p-2.5 text-red-400 font-bold">Medium Custom</th>
+            <th class="p-2.5 text-purple-300">Heavy Flake-Out</th>
+            <th class="p-2.5 text-emerald-400 font-bold">LaunchPad™ Base</th>
+            <th class="p-2.5 text-center text-white">Gun Caliber</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#202025] text-[11px]">
+          <!-- Pearls -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Dry Pearls / Micas
+            </td>
+            <td class="p-2.5 text-neutral-400">10–60 µm <span class="text-[10px] block text-neutral-500">(Powder)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">1.2–1.4mm <span class="text-[10px] block text-neutral-400">Iwata 1.3mm / Airbrush 0.3+</span></td>
+            <td class="p-2.5 text-neutral-300">10–15 g/L <span class="text-[10px] text-neutral-500 block">(5–8g / 500ml)</span></td>
+            <td class="p-2.5 text-red-400 font-bold">20–30 g/L <span class="text-[10px] text-neutral-400 block">(10–15g / 500ml)</span></td>
+            <td class="p-2.5 text-purple-300">40–50 g/L <span class="text-[10px] text-neutral-500 block">(20–25g / 500ml)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">15–25 g/L <span class="text-[10px] text-neutral-400 block">(8–12g / 500ml)</span></td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-amber-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-amber-500/30 cursor-pointer" title="View 1.3mm Setup in Hardware Guide">1.3mm GUN</button>
+            </td>
+          </tr>
+          <!-- Micro -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span> Micro Flake (.004")
+            </td>
+            <td class="p-2.5 text-neutral-400">~100 µm <span class="text-[10px] block text-neutral-500">(.004")</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">1.3–1.8mm <span class="text-[10px] block text-neutral-400">Iwata 1.3 / 1.8mm Caliber</span></td>
+            <td class="p-2.5 text-neutral-300">20–30 g/L <span class="text-[10px] text-neutral-500 block">(10–15g / 500ml)</span></td>
+            <td class="p-2.5 text-red-400 font-bold">40–60 g/L <span class="text-[10px] text-neutral-400 block">(20–30g / 500ml)</span></td>
+            <td class="p-2.5 text-purple-300">70–90 g/L <span class="text-[10px] text-neutral-500 block">(35–45g / 500ml)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">30–40 g/L <span class="text-[10px] text-neutral-400 block">(15–20g / 500ml)</span></td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-amber-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-amber-500/30 cursor-pointer" title="View 1.3mm/1.8mm Setup in Hardware Guide">1.3/1.8mm</button>
+            </td>
+          </tr>
+          <!-- Mini -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span> Mini Flake (.008")
+            </td>
+            <td class="p-2.5 text-neutral-400">~200 µm <span class="text-[10px] block text-neutral-500">(.008")</span></td>
+            <td class="p-2.5 text-amber-400 font-bold">1.8–2.5mm <span class="text-[10px] block text-neutral-400">Iwata 1.8 / 2.5mm Caliber</span></td>
+            <td class="p-2.5 text-neutral-300">30–45 g/L <span class="text-[10px] text-neutral-500 block">(15–22g / 500ml)</span></td>
+            <td class="p-2.5 text-red-400 font-bold">60–80 g/L <span class="text-[10px] text-neutral-400 block">(30–40g / 500ml)</span></td>
+            <td class="p-2.5 text-purple-300">90–120 g/L <span class="text-[10px] text-neutral-500 block">(45–60g / 500ml)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">45–60 g/L <span class="text-[10px] text-neutral-400 block">(22–30g / 500ml)</span></td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-amber-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-amber-500/30 cursor-pointer" title="View 1.8mm/2.5mm Setup in Hardware Guide">1.8/2.5mm</button>
+            </td>
+          </tr>
+          <!-- Standard -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-red-500"></span> Standard Flake (.015")
+            </td>
+            <td class="p-2.5 text-neutral-400">~400 µm <span class="text-[10px] block text-neutral-500">(.015")</span></td>
+            <td class="p-2.5 text-amber-400 font-bold">2.5mm <span class="text-[10px] block text-neutral-400">Iwata 2.5mm / FK1000 Dry</span></td>
+            <td class="p-2.5 text-neutral-300">40–60 g/L <span class="text-[10px] text-neutral-500 block">(20–30g / 500ml)</span></td>
+            <td class="p-2.5 text-red-400 font-bold">75–100 g/L <span class="text-[10px] text-neutral-400 block">(38–50g / 500ml)</span></td>
+            <td class="p-2.5 text-purple-300">120–150 g/L <span class="text-[10px] text-neutral-500 block">(60–75g / 500ml)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">60–75 g/L <span class="text-[10px] text-neutral-400 block">(30–38g / 500ml)</span></td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-amber-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-amber-500/30 cursor-pointer" title="View 2.5mm Setup in Hardware Guide">2.5mm GUN</button>
+            </td>
+          </tr>
+          <!-- Bass Boat -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Bass Boat Flake (.025")
+            </td>
+            <td class="p-2.5 text-neutral-400">~630 µm <span class="text-[10px] block text-neutral-500">(.025")</span></td>
+            <td class="p-2.5 text-rose-400 font-bold">2.5–3.5mm <span class="text-[10px] block text-neutral-400">Iwata Agitator / FK1000 Dry</span></td>
+            <td class="p-2.5 text-neutral-300">50–70 g/L <span class="text-[10px] text-neutral-500 block">(25–35g / 500ml)</span></td>
+            <td class="p-2.5 text-red-400 font-bold">90–120 g/L <span class="text-[10px] text-neutral-400 block">(45–60g / 500ml)</span></td>
+            <td class="p-2.5 text-purple-300">140–180 g/L <span class="text-[10px] text-neutral-500 block">(70–90g / 500ml)</span></td>
+            <td class="p-2.5 text-emerald-400 font-bold">75–90 g/L <span class="text-[10px] text-neutral-400 block">(38–45g / 500ml)</span></td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-amber-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-amber-500/30 cursor-pointer" title="View 2.5mm/3.5mm Agitator Setup">2.5/3.5mm</button>
+            </td>
+          </tr>
+          <!-- Monster Flake -->
+          <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="p-2.5 font-bold text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-fuchsia-500"></span> Monster Flake (.040"+)
+            </td>
+            <td class="p-2.5 text-neutral-400">1000 µm+ <span class="text-[10px] block text-neutral-500">(0.040"+)</span></td>
+            <td class="p-2.5 text-rose-400 font-bold">3.5mm Agitator / Dry <span class="text-[10px] block text-neutral-400">Iwata 3.5mm or FK1000 Dry</span></td>
+            <td class="p-2.5 text-neutral-500">N/A</td>
+            <td class="p-2.5 text-neutral-500">N/A</td>
+            <td class="p-2.5 text-purple-400 font-bold">3.5mm / Dry Rec.</td>
+            <td class="p-2.5 text-neutral-500">N/A (3.5mm/Dry)</td>
+            <td class="p-2.5 text-center">
+              <button onclick="window.paintApp.switchFlakeTDSTab('guns');" class="px-2.5 py-1 bg-neutral-800 hover:bg-neutral-700 text-emerald-300 hover:text-white rounded text-[10px] font-mono font-bold transition-all border border-emerald-500/30 cursor-pointer" title="View 3.5mm Agitator & Dry Gun Setup">3.5mm/DRY</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- US Volume Conversions Callout -->
+    <div class="p-2.5 rounded bg-[#121215] border border-white/5 font-mono text-[11px] text-neutral-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-sky-400 font-bold uppercase flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">calculate</span>
+          US Volume Conversions:
+        </span>
+        <span>• 1 Litre = 33.8 fl oz (~1 US Quart)</span>
+        <span class="hidden md:inline">• 500 ml = 16.9 fl oz (~1 Standard Cup)</span>
+      </div>
+      <span class="text-amber-300 text-[10px] font-bold">For US Quarts (32 fl oz), subtract ~5% from 1L figures</span>
+    </div>
+
+    <!-- Why Flake King Strongly Recommends Dry Application -->
+    <div class="bg-gradient-to-br from-amber-950/30 to-[#121215] border border-amber-500/40 p-4 rounded-lg space-y-3 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-500/30 pb-2">
+        <div class="flex items-center gap-2 text-amber-300 font-headline text-xs sm:text-sm font-bold uppercase tracking-wider">
+          <span class="material-symbols-outlined text-amber-400 text-base">info</span>
+          <span>Why Flake King™ Strongly Recommends Dry Application:</span>
+        </div>
+        <button onclick="window.paintApp && window.paintApp.switchFlakeTDSTab('guns')" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-200 rounded text-[10px] font-mono font-bold flex items-center gap-1 transition-colors cursor-pointer w-fit">
+          <span>VIEW FLAKE GUNS &amp; HOW TO USE</span>
+          <span class="material-symbols-outlined text-xs">arrow_forward</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 font-mono text-[11px]">
+        <div class="space-y-0.5"><strong class="text-white block">Minimises flake usage:</strong><span class="text-neutral-400">High transfer efficiency direct to wet binder with zero flake left in cups.</span></div>
+        <div class="space-y-0.5"><strong class="text-white block">Eliminates sagging &amp; failure:</strong><span class="text-neutral-400">Prevents heavy flake-laden wet clear from pooling, sagging, or running.</span></div>
+        <div class="space-y-0.5"><strong class="text-white block">Effortless clean-up:</strong><span class="text-neutral-400">Dry excess unbonded flake simply brushes or blows off for 100% clean reclaim.</span></div>
+        <div class="space-y-0.5"><strong class="text-white block">Reduces clear coat volume:</strong><span class="text-neutral-400">Avoids thick resin carrier overloading, eliminating days of solvent pop risk.</span></div>
+        <div class="space-y-0.5"><strong class="text-white block">Huge time savings:</strong><span class="text-neutral-400">Saves 2–3 days on a motorcycle set and up to 1 full week on a car respray.</span></div>
+        <div class="space-y-0.5"><strong class="text-white block">Zero cross-contamination:</strong><span class="text-neutral-400">Clearcoat spray guns stay 100% flake-free for future solid-colour jobs.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 02: Flake King Jar Size Conversion Guide (No-Scale Bench Mixing) -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-4">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 02</span>
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 text-amber-300 border border-white/10 uppercase tracking-wider">BENCH SHORTCUT</span>
+    </div>
+    <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-400 text-lg">scale</span>
+      Flake King Jar Size Conversion Guide (No-Scale Bench Mixing)
+    </h4>
+    <p class="font-mono text-xs text-neutral-400">
+      Eliminate digital scales at the mixing bench. Use your Flake King jar sizes directly against your paint mixing cups.
+    </p>
+
+    <!-- Visual Terminal ASCII Banner -->
+    <div class="p-3 bg-black/80 border border-red-500/40 rounded-lg font-mono text-xs text-emerald-400 leading-snug overflow-x-auto">
+      <pre class="m-0 font-bold">
+┌────────────────────────────────────────────────────────────────────────┐
+│                        NO-SCALE BENCH MIXING                           │
+│                                                                        │
+│   [ 30g Jar ]   ──►  1 Standard Spray Gun Cup (500 ml RTS)             │
+│   [ 100g Jar ]  ──►  1 Full Litre / Quart Can (1000 ml RTS)           │
+│   [ 1kg Tub ]   ──►  Fleet, Marine, & Production Runs (8–10 L RTS)     │
+└────────────────────────────────────────────────────────────────────────┘</pre>
+    </div>
+
+    <!-- 3 Sizing Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 font-mono text-xs">
+      <!-- 30g Jar -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">30g Jar</span>
+          <span class="text-[10px] text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded border border-sky-400/40">Project &amp; Helmet</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          <strong class="text-emerald-400 block mb-0.5">LaunchPad™ Matched Base:</strong>
+          Dump 1 full 30g jar into 500 ml RTS (250ml base + 250ml reducer). Delivers 100% opaque show flake-out in 2 coats over 1 tank or 2 helmets.
+        </p>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pt-1 border-t border-white/5">
+          <strong class="text-amber-400 block mb-0.5">Traditional Clear Carrier:</strong>
+          Mix into 250–300 ml RTS for full flake-out in mini-gun cup; or 500 ml RTS for medium custom scatter.
+        </p>
+      </div>
+
+      <!-- 100g Jar -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-red-500/60 space-y-2 shadow-[0_0_12px_rgba(220,38,38,0.2)]">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">100g Jar</span>
+          <span class="text-[10px] text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-400/40 font-bold">Shop Standard / 1-Litre</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          <strong class="text-amber-400 block mb-0.5">Traditional Clear (Golden Ratio):</strong>
+          Dump 1 full 100g jar into 1 Litre RTS carrier (100 g/L). Delivers intense, saturated flake coverage on full motorcycle sets or automotive panels.
+        </p>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pt-1 border-t border-white/5">
+          <strong class="text-emerald-400 block mb-0.5">LaunchPad™ Matched Base:</strong>
+          Mix 1 full 100g jar into 2 Litres RTS (1L can + 1L reducer = 50 g/L). Complete flake-out with zero ground bleed.
+        </p>
+      </div>
+
+      <!-- 1kg Tub -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">1kg Tub</span>
+          <span class="text-[10px] text-purple-300 bg-purple-950/60 px-2 py-0.5 rounded border border-purple-400/40">Commercial &amp; Fleet</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          <strong class="text-amber-400 block mb-0.5">Traditional Clear Carrier:</strong>
+          Yields 8 to 10 Litres RTS of heavy show flake-out slurry (100 g to 125 g per Litre).
+        </p>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pt-1 border-t border-white/5">
+          <strong class="text-emerald-400 block mb-0.5">LaunchPad™ Matched Base:</strong>
+          Yields 15 to 20 Litres RTS for full resprays, lowriders, commercial trucks, or marine hulls.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 03: Size-by-Size Profiles & Technical Schedules -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#27272a] pb-2">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 03</span>
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 text-amber-300 border border-white/10 uppercase tracking-wider">TECHNICAL SCHEDULES</span>
+        </div>
+        <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-sky-400 text-lg">view_cozy</span>
+          Size-by-Size Profiles &amp; Application Parameters
+        </h4>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-800 text-sky-300 border border-sky-500/30">CALIBRATED FLUID NOZZLES</span>
+    </div>
+
+    <!-- ASCII Visual Particle Scale Viewer -->
+    <div class="p-3 bg-black/80 border border-[#27272a] rounded-lg font-mono text-xs text-neutral-300 overflow-x-auto">
+      <div class="text-[10px] uppercase text-neutral-400 font-bold mb-1 tracking-wider">Particle Geometry &amp; Fluid Tip Progression:</div>
+      <pre class="m-0 text-amber-300 font-bold leading-tight">
+      .004" Micro           .008" Mini          .015" Standard        .025" Bass Boat       .040"+ Monster
+     (100 Microns)        (200 Microns)          (400 Microns)         (630 Microns)        (1000+ Microns)
+    ┌──────────────┐     ┌──────────────┐      ┌──────────────┐      ┌──────────────┐      ┌──────────────┐
+    │  ▪ ▪ ▪ ▪ ▪   │     │  ■ ■ ■ ■ ■   │      │  █ █ █ █ █   │      │ █  █  █  █   │      │ ██  ██  ██   │
+    │  ▪ ▪ ▪ ▪ ▪   │     │  ■ ■ ■ ■ ■   │      │  █ █ █ █ █   │      │ █  █  █  █   │      │ ██  ██  ██   │
+    └──────────────┘     └──────────────┘      └──────────────┘      └──────────────┘      └──────────────┘
+    Tip: 1.3 - 1.8mm     Tip: 1.8 - 2.5mm      Tip: 2.5mm / Dry      Tip: 2.5 - 3.5mm      Tip: 3.5mm / Dry</pre>
+    </div>
+
+    <!-- Profiles Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs">
+      <!-- 1. Dry Pearls & Micas -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Dry Pearls &amp; Micas (10–60 µm)</span>
+          <span class="text-emerald-400 font-bold text-[10px]">Tip: 1.2–1.4mm @ 18–22 PSI</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> Silk shimmer &amp; pearlescent glow without visible flake edges.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Ghost pearls over white/black bases; OEM tri-coats; fine airbrush highlighting.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 2 standard wet coats of 2K urethane clear. No intermediate blocking needed.</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Pro Tip:</strong> Apply in uniform 75% overlapping passes to prevent tiger-striping and mottling.
+        </div>
+      </div>
+
+      <!-- 2. Micro Flake -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Micro Flake (.004" / ~100 µm)</span>
+          <span class="text-emerald-400 font-bold text-[10px]">Tip: 1.3–1.4mm @ 20–24 PSI</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> Ultra-fine, razor-sharp sparkle with an exceptionally smooth lay.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Daily drivers, production helmets, graphics work, musical instruments.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 2 to 3 coats of standard 2K clear. Easily flattens with P1000 wet sandpaper.</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Pro Tip:</strong> Introduce into basecoat graphics without leaving raised tape-lines.
+        </div>
+      </div>
+
+      <!-- 3. Mini Flake -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Mini Flake (.008" / ~200 µm)</span>
+          <span class="text-amber-400 font-bold text-[10px]">Tip: 1.5–1.8mm @ 22–26 PSI</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> The custom industry benchmark. Distinct, faceted sparkle without roughness.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Motorcycle tanks, custom tins, guitars, classic automotive roofs.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 3 coats of HS 2K clear. Sand flat with P800 before final buffing or flow-coat.</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Pro Tip:</strong> Delivers 85% of visual impact of standard flake while cutting burial time 40%.
+        </div>
+      </div>
+
+      <!-- 4. Standard Flake -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-red-500/60 space-y-2 shadow-[0_0_12px_rgba(220,38,38,0.2)]">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Standard Flake (.015" / ~400 µm)</span>
+          <span class="text-amber-400 font-bold text-[10px]">Tip: 1.8–2.2mm @ 24–28 PSI</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> Classic 1970s lowrider sparkle, massive facet reflections, and deep prismatic flash.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Lowriders, custom choppers, retro hot rods, show vehicle roofs.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 4 coats HS 2K clear (2 wet coats, 20m flash, 2 coats. Cure. Block P600 dry, 2 final flow coats).</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Pro Tip:</strong> Keep passes uniform. Never dwell, which causes flakes to pool on edge.
+        </div>
+      </div>
+
+      <!-- 5. Bass Boat Flake -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Bass Boat Flake (.025" / ~630 µm)</span>
+          <span class="text-rose-400 font-bold text-[10px]">Tip: 2.2–2.5mm+ or Dry Gun</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> Maximum light reflection. High-depth chunky facets firing brilliant specular light points.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Marine hulls, bass boats, vintage dune buggies, theme park attractions.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 5 to 6 coats HS 2K clear (Session 1: 3 coats, block P400–P600; Session 2: 2–3 final flow coats).</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Pro Tip:</strong> Swirl cup continuously between trigger pulls or use air-driven cup agitator.
+        </div>
+      </div>
+
+      <!-- 6. Monster Flake -->
+      <div class="p-4 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">Monster Flake (.040"+ / 1000 µm+)</span>
+          <span class="text-rose-400 font-bold text-[10px]">Tip: 3.5mm Agitator Gun or Dry Gun</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Visual Character:</strong> Structural, mosaic-like reflections with massive geometric presence.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Best Uses:</strong> Show display vehicles, artistic display panels, marine accent stripes.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Clear Burial:</strong> 6+ coats high-solids clear in multi-stage sessions.</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[11px] text-amber-300">
+          <strong>Application Rule:</strong> For wet spraying .040"+ monster flake, use the Atawi × Iwata 3.5mm setup with the patented cup agitator, or shoot dry with the Flake King Dry Gun System.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 04: Carrier Dynamics: Solvent vs Waterborne vs LaunchPad™ -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-4">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 04</span>
+      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 text-amber-300 border border-white/10 uppercase tracking-wider">CARRIER DYNAMICS</span>
+    </div>
+    <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+      <span class="material-symbols-outlined text-amber-400 text-lg">science</span>
+      Solvent vs. Waterborne vs. LaunchPad™ Matched Optical Base
+    </h4>
+    <p class="font-mono text-xs text-neutral-400">
+      The carrier vehicle dictates particle layout, flash timing, and loading limits.
+    </p>
+
+    <!-- Terminal ASCII Carrier Flow -->
+    <div class="p-3 bg-black/80 border border-red-500/40 rounded-lg font-mono text-xs text-cyan-400 leading-snug overflow-x-auto">
+      <pre class="m-0 font-bold">
+┌────────────────────────────────────────────────────────────────────────┐
+│                        CHOOSE YOUR CARRIER PATH                        │
+│                                                                        │
+│  [ Solvent 1K Carrier ]  ──►  Fastest flash, classic 1:1 reduction     │
+│  [ Waterborne Carrier ]  ──►  Zero odor, visual milky-to-clear dry     │
+│  [ LaunchPad™ Base ]     ──►  Cuts flake needs & clear passes in half  │
+└────────────────────────────────────────────────────────────────────────┘</pre>
+    </div>
+
+    <!-- 3 Carrier Systems Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 font-mono text-xs">
+      <!-- 1. Solvent 1K Carrier -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">1. Solvent 1K Carrier</span>
+          <span class="text-[10px] text-amber-300 font-bold">1:1 Reduction</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Reduction:</strong> 1 Part Carrier to 1 Part Universal Solvent Reducer (1:1).</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Behavior:</strong> Rapid flash-off (5–10 minutes). Allows quick stacking of flake coats.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Max Loading:</strong> Up to 150 g / Litre RTS carrier.</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[10px] text-neutral-400">
+          Indefinite shelf life in sealed tins; stir vigorously before spraying.
+        </div>
+      </div>
+
+      <!-- 2. Waterborne Carrier -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-2">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">2. Waterborne Carrier</span>
+          <span class="text-[10px] text-sky-300 font-bold">PU-Acrylic Dispersion</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Reduction:</strong> Ready-to-Spray (Optional: 5%–10% deionized water only if required).</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Behavior:</strong> Sprays slightly milky and dries 100% crystal-clear when moisture leaves film.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Max Loading:</strong> Reduce loading by 15%–20% vs solvent (max ~120 g / Litre RTS).</p>
+        <div class="p-2 rounded bg-black/40 border border-white/5 text-[10px] text-neutral-400">
+          Requires air movement to dehydrate evenly. Avoid storage over 30 days.
+        </div>
+      </div>
+
+      <!-- 3. LaunchPad™ Matched Base -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-red-500/60 space-y-2 shadow-[0_0_12px_rgba(220,38,38,0.2)]">
+        <div class="flex justify-between items-center border-b border-white/10 pb-1.5">
+          <span class="font-bold text-white text-sm">3. LaunchPad™ Base</span>
+          <span class="text-[10px] text-emerald-400 font-bold">Optical Bridge</span>
+        </div>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">Reduction:</strong> 1 Part LaunchPad™ Base to 1 Part Reducer (1:1).</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-neutral-400">The Optical Bridge:</strong> High-chroma pearls matched to top flake reflect at exact wavelength.</p>
+        <p class="text-neutral-300 text-[11px]"><strong class="text-emerald-400 font-bold">50% Flake Savings:</strong> Needs only 30g to 60g / Litre RTS for 100% flake-out look in 2 passes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 05: The Golden Rules of Flake Application -->
+  <div class="bg-[#16161a] border-2 border-amber-500/60 p-4 sm:p-5 rounded-lg space-y-3 shadow-sm">
+    <div class="flex items-center justify-between border-b border-amber-500/40 pb-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 05</span>
+        <h4 class="font-headline text-base uppercase text-amber-300 font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg text-amber-400">gavel</span>
+          The Golden Rules of Flake Application (Shop Mandatory)
+        </h4>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950/60 text-amber-300 border border-amber-500/40">ZERO-FAILURE PROTOCOL</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 font-mono text-xs">
+      <!-- Rule 1 -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-1.5">
+        <div class="flex items-center gap-2 text-white font-bold text-sm">
+          <span class="w-5 h-5 rounded-full bg-red-950/60 border border-red-500 text-red-400 flex items-center justify-center text-xs">1</span>
+          <span>Rule 1: "Strain First, Flake Second"</span>
+        </div>
+        <div class="p-2 bg-black/60 rounded border border-white/5 text-[10px] text-cyan-300 overflow-x-auto">
+          [ 1. Reduce Carrier ] ──► [ 2. Strain Through 125µ/190µ Filter ] ──► [ 3. Add Flake into Cup ]
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          <strong class="text-rose-400">NEVER</strong> pour mixed flake through a paint strainer. Standard strainers strip flakes (.008", .015", .025"). Strain reduced carrier first, then add flake directly to cup.
+        </p>
+      </div>
+
+      <!-- Rule 2 -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-1.5">
+        <div class="flex items-center gap-2 text-white font-bold text-sm">
+          <span class="w-5 h-5 rounded-full bg-red-950/60 border border-red-500 text-red-400 flex items-center justify-center text-xs">2</span>
+          <span>Rule 2: Constant Cup Agitation</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          Flakes are heavier than liquid resin. If gun rests for 30s, flake settles into the fluid throat causing dry clusters. Swirl cup continuously between panel passes.
+        </p>
+      </div>
+
+      <!-- Rule 3 -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-1.5">
+        <div class="flex items-center gap-2 text-white font-bold text-sm">
+          <span class="w-5 h-5 rounded-full bg-red-950/60 border border-red-500 text-red-400 flex items-center justify-center text-xs">3</span>
+          <span>Rule 3: The "Lock Coat" is Mandatory</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          After flake coverage, wait 10 min flash matte, then apply <strong class="text-amber-300">one medium coat of neat carrier (NO FLAKE)</strong>. Encapsulates standing edges and saves clear passes.
+        </p>
+      </div>
+
+      <!-- Rule 4 -->
+      <div class="p-3.5 rounded-lg bg-[#121215] border border-white/10 space-y-1.5">
+        <div class="flex items-center gap-2 text-white font-bold text-sm">
+          <span class="w-5 h-5 rounded-full bg-red-950/60 border border-red-500 text-red-400 flex items-center justify-center text-xs">4</span>
+          <span>Rule 4: Respect the "Binder-Lock" Ceiling</span>
+        </div>
+        <p class="text-neutral-300 text-[11px] leading-relaxed">
+          <strong class="text-amber-400">Do not exceed 160 g of flake per Litre RTS carrier.</strong> Overloaded flake "dry stacks," leaving voids that bridge over and cause severe stone-chip delamination.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 06: Clearcoat Burial Guide -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-3">
+    <div class="flex items-center justify-between border-b border-[#27272a] pb-2 mb-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 06</span>
+        <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg text-red-500">layers</span>
+          Clearcoat Burial Guide
+        </h4>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-800 text-sky-300 border border-sky-500/30">2K URETHANE SCHEDULE</span>
+    </div>
+
+    <div class="overflow-x-auto border border-[#27272a] rounded-md bg-[#0e0e12]">
+      <table class="w-full text-left font-mono text-xs border-collapse">
+        <thead>
+          <tr class="bg-[#18181c] text-neutral-400 border-b border-[#27272a] text-[10px] uppercase font-semibold">
+            <th class="p-2.5 text-white w-44">Flake Class</th>
+            <th class="p-2.5 text-amber-300 w-44">Required 2K Clear Build</th>
+            <th class="p-2.5 text-white">Step-by-Step Burial Process</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#202025] text-[11px]">
+          <tr class="hover:bg-white/[0.02]">
+            <td class="p-2.5 font-bold text-white">Pearls &amp; Micro (.004")</td>
+            <td class="p-2.5 text-emerald-400 font-bold">2 Wet Coats</td>
+            <td class="p-2.5 text-neutral-300">Apply 2 wet coats with 10-minute flash. Wet sand with P1000–P1500 and buff.</td>
+          </tr>
+          <tr class="hover:bg-white/[0.02]">
+            <td class="p-2.5 font-bold text-white">Mini Flake (.008")</td>
+            <td class="p-2.5 text-amber-400 font-bold">3 High-Solids Coats</td>
+            <td class="p-2.5 text-neutral-300">Apply 3 wet coats. Full overnight cure. Block flat with P800 wet. Buff or apply 1 final flow coat.</td>
+          </tr>
+          <tr class="hover:bg-white/[0.02]">
+            <td class="p-2.5 font-bold text-white">Standard Flake (.015")</td>
+            <td class="p-2.5 text-amber-400 font-bold">4 High-Solids Coats</td>
+            <td class="p-2.5 text-neutral-300">Apply 2 coats, flash 20 min, 2 coats. Cure. Block sand flat P600 dry (don't hit flake). 2 flow coats.</td>
+          </tr>
+          <tr class="hover:bg-white/[0.02]">
+            <td class="p-2.5 font-bold text-white">Bass Boat (.025")</td>
+            <td class="p-2.5 text-rose-400 font-bold">5 to 6 Coats (2 Sessions)</td>
+            <td class="p-2.5 text-neutral-300">
+              <strong>Session 1:</strong> Apply 3 coats clear. Full cure. Block flat with P400–P600 dry.<br>
+              <strong>Session 2:</strong> Clean thoroughly. Apply 2 to 3 final flow coats. Buff to show finish.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 07: Frequently Asked Questions (FAQ) -->
+  <div class="bg-[#16161a] border border-[#27272a] p-4 sm:p-5 rounded-lg shadow-sm space-y-3">
+    <div class="flex items-center justify-between border-b border-[#27272a] pb-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-red-600 text-white uppercase tracking-wider">SECTION 07</span>
+        <h4 class="font-headline text-base uppercase text-white font-bold flex items-center gap-2">
+          <span class="material-symbols-outlined text-sky-400 text-lg">help</span>
+          Frequently Asked Questions (FAQ)
+        </h4>
+      </div>
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-neutral-800 text-emerald-400 border border-emerald-500/30">EXPERT BOOTH INTEL</span>
+    </div>
+
+    <div class="space-y-2.5 font-mono text-xs">
+      <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1">
+        <h5 class="text-white font-bold flex items-center gap-1.5 text-xs">
+          <span class="text-red-400 font-bold">Q:</span> Can I mix different flake sizes together?
+        </h5>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pl-4">
+          <strong>A:</strong> Yes. Blending 70% Standard Flake (.015") with 30% Micro Flake (.004") is a popular custom technique. The micro flake fills the tiny voids between large facets, producing deep, multidimensional light reflection.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1">
+        <h5 class="text-white font-bold flex items-center gap-1.5 text-xs">
+          <span class="text-red-400 font-bold">Q:</span> Why is my flake standing on edge ("corn-flaking")?
+        </h5>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pl-4">
+          <strong>A:</strong> This occurs when the carrier is reduced too thin, applied too dry, or when air pressure is excessively high, blowing flakes sideways into wet paint. Ensure you are reducing strictly 1:1, spraying with the recommended needle/nozzle setup, and applying a neat lock coat.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1">
+        <h5 class="text-white font-bold flex items-center gap-1.5 text-xs">
+          <span class="text-red-400 font-bold">Q:</span> How long can I leave flake mixed in a carrier?
+        </h5>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pl-4">
+          <strong>A:</strong> Solvent 1K carrier can hold mixed flake in a sealed container indefinitely, but the flake will settle into a bottom cake over time. Shake and stir thoroughly before spraying. For waterborne carriers, avoid long-term wet storage exceeding 30 days to prevent moisture from degrading coated polyester finishes.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-lg bg-[#121215] border border-white/10 space-y-1">
+        <h5 class="text-white font-bold flex items-center gap-1.5 text-xs">
+          <span class="text-red-400 font-bold">Q:</span> Can I spray .015" flake through a 1.4 mm basecoat gun?
+        </h5>
+        <p class="text-neutral-300 text-[11px] leading-relaxed pl-4">
+          <strong>A:</strong> It is not recommended. While individual flakes may pass through, they will regularly bridge across the nozzle aperture, causing spitting, pressure drops, and uneven banding. Use a minimum 1.8 mm fluid tip or switch to the Flake King Dry Gun System.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PANE 3: FLAKE PHYSICAL TDS, MATERIAL COMPLIANCE & LIMITATIONS -->
+<!-- ========================================================================= -->
+<div id="tab-pane-flake-specs" class="space-y-6 hidden">
+  <!-- Quick Specs Badges Grid -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-amber-400 text-2xl mb-1">wb_sunny</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">UV Lightfastness</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">18-Mo Miami Sun Test</div>
+      <div class="text-[10px] text-neutral-400">Zero colour/brilliance loss</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-sky-400 text-2xl mb-1">science</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Solvent Proof</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">MEK, MIBK, Alcohols</div>
+      <div class="text-[10px] text-neutral-400">Aqueous &amp; Urethane Stable</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-blue-400 text-2xl mb-1">water_drop</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Water Proof</div>
+      <div class="font-mono text-[11px] text-emerald-400 font-bold">100% Aqueous Safe</div>
+      <div class="text-[10px] text-neutral-400">Zero bleed or migration</div>
+    </div>
+    <div class="bg-[#16161a] border border-[#27272a] p-3 text-center rounded-lg shadow-sm">
+      <span class="material-symbols-outlined text-rose-400 text-2xl mb-1">device_thermostat</span>
+      <div class="font-headline text-xs text-white uppercase tracking-wider font-bold">Max Temperature</div>
+      <div class="font-mono text-[11px] text-amber-400 font-bold">177°C / 350°F</div>
+      <div class="text-[10px] text-neutral-400">Thermoset Coated PET</div>
+    </div>
+  </div>
+
+  <!-- Detailed TDS Technical Notes & Limitations -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg font-mono text-xs space-y-2 shadow-sm">
+      <div class="font-headline text-xs uppercase text-white font-bold flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm text-emerald-400">verified</span>
+        <span>Physical &amp; Quality Specifications</span>
+      </div>
+      <p><span class="text-neutral-400 font-bold">Composition:</span> Precision vacuum-metallized Polyethylene Terephthalate (PET) film with thermoset protective coating.</p>
+      <p><span class="text-neutral-400 font-bold">Suspension:</span> Lower specific gravity than liquid mediums ensures uniform suspension without rapid settling.</p>
+      <p><span class="text-neutral-400 font-bold">Adhesion Testing:</span> Passed Cellophane tape strip test, 180° fold/crease test, and wrinkle test without delamination.</p>
+      <p><span class="text-neutral-400 font-bold">Quality Control:</span> Multi-stage sieved screens to guarantee uniform particle geometry and eliminate oversized flakes.</p>
+    </div>
+
+    <div class="bg-[#16161a] border border-[#27272a] p-4 rounded-lg font-mono text-xs space-y-2 shadow-sm">
+      <div class="font-headline text-xs uppercase text-amber-400 font-bold flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-sm text-amber-400">warning</span>
+        <span>Limitations &amp; Handling Precautions</span>
+      </div>
+      <p><span class="text-neutral-400 font-bold">Exposed Aluminum Edge:</span> Minute cut edges have exposed aluminum. Contact with aggressive caustics or strong alkaline strippers should be monitored.</p>
+      <p><span class="text-neutral-400 font-bold">Sulfuric Acid:</span> Concentrated sulfuric acid will cause separation of the coating from the foil.</p>
+      <p><span class="text-neutral-400 font-bold">Experience Testing:</span> Flake King™ flakes should be experience-tested in your target clear/resin system prior to production.</p>
+    </div>
+  </div>
+
+  <!-- Manufacturer Registered Banner -->
+  <div class="p-3.5 bg-[#141418] border border-white/10 rounded-lg flex flex-col sm:flex-row justify-between items-center gap-2 text-xs font-mono text-neutral-400 shadow-sm">
+    <div>
+      <span class="text-white font-bold">DAS64 Design Ltd.</span> • Lartington, Barnard Castle, Co. Durham, DL12 9DW, UK • Tel: +44 (0)1833 650 353
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="https://www.flakeking.com" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 hover:underline font-bold">www.flakeking.com</a>
+    </div>
+  </div>
+</div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-[#18181c] px-5 py-3 border-t border-[#27272a] flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] font-mono text-neutral-400 flex-shrink-0">
+        <div>
+          <span class="text-white font-bold">Registered Office:</span> DAS64 Design Ltd., Barnard Castle, DL12 9DW, UK | Tel: +44 (0)1833 650 353
+        </div>
+        <div class="flex gap-4 items-center">
+          <a href="https://www.flakeking.com" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 hover:underline font-bold">www.flakeking.com</a>
+          <button onclick="window.print()" class="text-neutral-300 hover:text-white transition-colors flex items-center gap-1 cursor-pointer">
+            <span class="material-symbols-outlined text-sm">print</span> Print TDS
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
   <!-- ========================================================================= -->
   <!-- ORDER VERIFICATION MODAL -->
@@ -8417,13 +9261,34 @@
             <span class="font-mono text-[11px] text-neutral-400">Calibrated Official KromaEdge™ &amp; Flake King™ Formula Specifications</span>
           </div>
         </div>
-        <button id="btn-close-quick-mix-modal" class="w-8 h-8 rounded flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/10 transition-all cursor-pointer" title="Close Calculator">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.paintApp && window.paintApp.openFlakeTDSModal('guide'); window.paintApp && window.paintApp.closeQuickMixModal && window.paintApp.closeQuickMixModal();" class="hidden sm:inline-flex mech-btn-secondary !text-[11px] !py-1.5 !px-3 font-mono items-center gap-1.5 cursor-pointer text-amber-300 border-amber-500/40 hover:text-white" title="Open Complete 7-Section Flake Mixing &amp; Burial Guide">
+            <span class="material-symbols-outlined text-[15px] text-amber-400">menu_book</span>
+            <span>7-Section Flake Guide</span>
+          </button>
+          <button id="btn-close-quick-mix-modal" class="w-8 h-8 rounded flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/10 transition-all cursor-pointer" title="Close Calculator">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
       </div>
 
       <!-- Modal Body -->
       <div class="p-5 sm:p-6 bg-[#121215] space-y-6 max-h-[80vh] overflow-y-auto">
+        <!-- Quick Guidance Notice for Flake King vs Kroma Edge -->
+        <div class="p-3 rounded bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono shadow-sm">
+          <div class="flex items-center gap-2.5 text-amber-300">
+            <span class="material-symbols-outlined text-[20px] text-amber-400 shrink-0">science</span>
+            <div class="leading-snug">
+              <span class="font-bold text-white uppercase tracking-wider block sm:inline">Spraying Metal Flake?</span>
+              <span class="text-neutral-300">Flake King uses volumetric suspension ratios &amp; gun caliber setups rather than digital scale targets.</span>
+            </div>
+          </div>
+          <button type="button" onclick="window.paintApp && window.paintApp.openFlakeTDSModal('guide'); window.paintApp && window.paintApp.closeQuickMixModal && window.paintApp.closeQuickMixModal();" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold font-mono text-[10px] uppercase rounded tracking-wider transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1 shadow-sm">
+            <span>FLAKE TECHNICAL GUIDE</span>
+            <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+          </button>
+        </div>
+
         <!-- System Selection Grid in Modal -->
         <div>
           <div class="flex items-center justify-between mb-2.5">
@@ -8435,6 +9300,66 @@
           </div>
           <div id="modal-mixing-systems-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Flake King Finish & Carrier System Selector (Active when Flake King system chosen) -->
+        <div id="modal-flake-finish-selector" class="hidden bg-[#16161a] p-4 border border-amber-500/40 rounded-md space-y-3.5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-white/10 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-amber-400">tune</span>
+              <span class="font-mono text-xs text-amber-300 uppercase font-bold tracking-wider">Flake Complete Mixing Specification</span>
+            </div>
+            <button type="button" onclick="window.paintApp && window.paintApp.openFlakeTDSModal('guide'); window.paintApp && window.paintApp.closeQuickMixModal && window.paintApp.closeQuickMixModal();" class="text-secondary hover:text-white font-mono text-[10px] underline flex items-center gap-1 cursor-pointer">
+              <span>View Full 7-Section Technical Guide &amp; Burial Schedules</span>
+              <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Step A: Carrier / Clearcoat System -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <label class="text-sky-300 uppercase font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                <span>A. Carrier / Clearcoat System:</span>
+              </label>
+              <span id="modal-carrier-badge-desc" class="text-neutral-400 text-[10px] font-mono">2K HS Clearcoat (2:1 + 10% Reducer)</span>
+            </div>
+            <div id="modal-carrier-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+              <!-- Populated dynamically by JS: 2K Clear, 1K Intercoat, FK50 Waterborne, LaunchPad Base -->
+            </div>
+          </div>
+
+          <!-- Step B: Finish Level / Coverage Density -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <label class="text-amber-300 uppercase font-bold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span>B. Desired Finish Level &amp; Coverage Density:</span>
+              </label>
+              <span id="modal-finish-rate-badge" class="text-amber-400 font-bold text-[10px]">70g / 1L RTS</span>
+            </div>
+
+            <!-- Range Slider -->
+            <div class="space-y-1.5 pt-1 bg-[#121215] p-2.5 rounded border border-white/5">
+              <div class="flex justify-between items-center text-[9px] font-mono font-bold uppercase tracking-wider text-neutral-400 px-1">
+                <span id="modal-slider-label-0" class="text-amber-300 transition-colors font-bold">1. Light Scatter</span>
+                <span id="modal-slider-label-1" class="text-neutral-400 transition-colors">2. Medium Custom</span>
+                <span id="modal-slider-label-2" class="text-neutral-400 transition-colors">3. Heavy Flake-Out</span>
+                <span id="modal-slider-label-3" class="text-neutral-400 transition-colors">4. LaunchPad™ Base</span>
+              </div>
+              <div class="relative px-1">
+                <input type="range" id="input-modal-flake-finish-slider" min="0" max="3" step="1" value="1" class="w-full accent-amber-500 cursor-pointer h-2 bg-neutral-800 rounded-lg appearance-none">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs" id="quick-mix-finish-buttons">
+              <!-- Rendered dynamically based on selected flake size -->
+            </div>
+          </div>
+
+          <div id="modal-finish-level-note" class="font-mono text-[11px] text-neutral-300 pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <!-- Dynamic note e.g. "Ratio: 60–80 g/L (nominal 70g) • Spray Gun 1.5–1.8mm" -->
           </div>
         </div>
 
@@ -8460,10 +9385,22 @@
           <div class="sm:col-span-6 flex flex-col gap-1.5">
             <span class="font-mono text-[10px] text-neutral-400 uppercase tracking-wider font-semibold">Standard Batch Presets:</span>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[11px]">
-              <button type="button" data-vol="56" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(56, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">56 mL <span class="text-[9px] text-neutral-500 block sm:inline">(2 oz)</span></button>
-              <button type="button" data-vol="140" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(140, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-red-950/40 border border-red-500/80 text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-[0_0_8px_rgba(220,38,38,0.25)]">140 mL <span class="text-[9px] text-neutral-400 block sm:inline">(5 oz)</span></button>
-              <button type="button" data-vol="420" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(420, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">420 mL <span class="text-[9px] text-neutral-500 block sm:inline">(15 oz)</span></button>
-              <button type="button" data-vol="1000" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(1000, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">1000 mL <span class="text-[9px] text-neutral-500 block sm:inline">(1L)</span></button>
+              <button type="button" data-vol="56" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(56, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">
+                <span class="font-bold text-white block">56 mL (2 oz)</span>
+                <span class="text-[9px] text-neutral-400 block truncate">Airbrush Murals</span>
+              </button>
+              <button type="button" data-vol="140" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(140, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-red-950/40 border border-red-500/80 text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-[0_0_8px_rgba(220,38,38,0.25)]">
+                <span class="font-bold text-white block">140 mL (5 oz)</span>
+                <span class="text-[9px] text-amber-300 block truncate">Bike Tank / 2 Helmets</span>
+              </button>
+              <button type="button" data-vol="420" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(420, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">
+                <span class="font-bold text-white block">420 mL (15 oz)</span>
+                <span class="text-[9px] text-neutral-400 block truncate">Full Bike &amp; Fenders</span>
+              </button>
+              <button type="button" data-vol="1000" data-unit="ml" onclick="window.setQuickMixVolumePreset && window.setQuickMixVolumePreset(1000, 'ml')" class="quick-mix-preset-btn px-2 py-1.5 bg-[#1c1c22] hover:bg-neutral-800 border border-white/10 hover:border-red-500/50 text-neutral-300 hover:text-white rounded transition-all cursor-pointer text-center font-medium active:scale-95 shadow-sm">
+                <span class="font-bold text-white block">1000 mL (1L)</span>
+                <span class="text-[9px] text-neutral-400 block truncate">Car Panels / Respray</span>
+              </button>
             </div>
           </div>
         </div>
@@ -8502,6 +9439,44 @@
               <span class="material-symbols-outlined text-[14px]">verified</span> Lab Calibrated Specific Gravities
             </span>
             <span>Tare scale to 0.0g before Step 01</span>
+          </div>
+        </div>
+
+        <!-- Step 4: Calibrated Product Kit Match & 1-Click Buy Box -->
+        <div id="modal-matched-kit-card" class="p-4 sm:p-5 rounded-lg bg-gradient-to-r from-red-950/40 via-[#18181c] to-[#121215] border-2 border-red-500/60 shadow-[0_4px_24px_rgba(220,38,38,0.25)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start sm:items-center gap-3.5 flex-1 min-w-0">
+            <div id="modal-matched-thumb-wrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded bg-black/60 border border-white/10 p-1 shrink-0 flex items-center justify-center overflow-hidden">
+              <img id="modal-matched-kit-image" src="assets/images/kroma-detail-skull.jpg" alt="Matched Kit" class="w-full h-full object-cover rounded">
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap mb-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 uppercase tracking-wider">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span>CALIBRATED PRODUCT MATCH</span>
+                </span>
+                <span id="modal-matched-kit-scope" class="text-[11px] font-mono text-neutral-400 font-medium">Motorcycle Tank &amp; 2 Helmets (140 mL)</span>
+              </div>
+              <h4 id="modal-matched-kit-title" class="font-headline text-sm sm:text-base text-white font-bold tracking-tight truncate">
+                KromaEdge Mirror System Small Kit (140g)
+              </h4>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="modal-matched-kit-price" class="font-headline text-lg sm:text-xl text-white font-extrabold tracking-tight">£282.00</span>
+                <span class="font-mono text-xs text-neutral-400" id="modal-matched-kit-vat">inc. 20% VAT</span>
+                <span class="text-neutral-600">•</span>
+                <span id="modal-matched-kit-trade" class="font-mono text-xs text-primary font-semibold">Trade Net: £235.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+            <button type="button" id="btn-modal-add-matched-kit" class="h-11 px-5 bg-[#dc2626] hover:bg-[#b91c1c] active:scale-98 text-white font-headline text-xs uppercase tracking-wider font-bold rounded flex items-center justify-center gap-2 transition-all shadow-[0_4px_16px_rgba(220,38,38,0.4)] cursor-pointer whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+              <span id="btn-modal-add-matched-kit-label">ADD MATCHED KIT TO CART</span>
+            </button>
+            <div class="flex items-center justify-center sm:justify-start md:justify-center gap-1.5 text-[10px] font-mono text-neutral-400">
+              <span class="material-symbols-outlined text-[13px] text-emerald-400">local_shipping</span>
+              <span id="modal-matched-kit-stock">In Stock • UK/EU Hub Immediate Dispatch</span>
+            </div>
           </div>
         </div>
 
@@ -9030,6 +10005,6 @@
 
   <!-- Application Master Scripts -->
   <script src="data/bundles_config.js"></script>
-  <script type="module" src="js/app.js?v=20261010_5dept_v2"></script>
+  <script type="module" src="js/app.js?v=20261015_flake_guide_v2"></script>
 </body>
 </html>

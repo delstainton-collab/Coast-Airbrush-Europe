@@ -1,4 +1,9 @@
 // Coast Airbrush Europe - Core Mixing & Volume Calculation Engine
+import { 
+  FLAKE_KING_WET_MIX_RATIOS, 
+  FLAKE_KING_CARRIER_SYSTEMS, 
+  FLAKE_KING_FINISH_LEVELS 
+} from '../data/flake_king_tds.js';
 
 export const CONVERSIONS = {
   SQFT_TO_SQM: 0.092903,
@@ -390,10 +395,157 @@ export function calculateKromaCoverage({ sqft = 0, sqm = 0 }) {
 }
 
 /**
+ * Calculates complete multi-part mixing recipes for Flake King wet spray applications.
+ * Supports complete carrier systems (2K High-Solids Clear, 1K Solvent Intercoat, FK50 Waterborne)
+ * with flake mass calculated strictly dependent upon the target finish level.
+ */
+export function calculateFlakeMixingRecipe(system, totalMl, customComponents = []) {
+  const carrierId = system.carrierSystem || system.carrierId || '2k_clear';
+  const finishKey = system.finishLevel || system.currentFinishLevel || 'mediumCustom';
+  
+  // Find Carrier Spec
+  const carrierSpec = FLAKE_KING_CARRIER_SYSTEMS.find(c => c.id === carrierId) || FLAKE_KING_CARRIER_SYSTEMS[0];
+  
+  // Find Particle Spec
+  const ratioId = system.ratioId || (
+    system.id === 'flake_king_wet_002' ? 'pearls' :
+    system.id === 'flake_king_wet_004' ? 'micro' :
+    system.id === 'flake_king_wet_008' ? 'mini' :
+    system.id === 'flake_king_wet_015' ? 'standard' :
+    system.id === 'flake_king_wet_025' ? 'bass_boat' :
+    system.id === 'flake_king_wet_040' ? 'monster' : 'mini'
+  );
+  
+  const particleSpec = FLAKE_KING_WET_MIX_RATIOS.find(r => r.id === ratioId);
+  const finishSpec = FLAKE_KING_FINISH_LEVELS.find(f => f.key === finishKey) || FLAKE_KING_FINISH_LEVELS[1];
+  
+  // Determine grams per Litre for the chosen finish
+  let gramsPerLiter = 70;
+  if (particleSpec && particleSpec[finishKey] && particleSpec[finishKey].defaultGramsL !== undefined) {
+    gramsPerLiter = particleSpec[finishKey].defaultGramsL;
+  }
+  
+  // If Monster flake, wet spray is 0g (Dry gun only notice)
+  if (ratioId === 'monster') {
+    gramsPerLiter = 0;
+  }
+  
+  // Flake weight for this batch
+  const flakeTargetGrams = Math.round((gramsPerLiter * (totalMl / 1000)) * 10) / 10;
+  const flakeDensity = ratioId === 'pearls' ? 1.35 : 1.38;
+  const flakeVolumeMl = Math.round((flakeTargetGrams / flakeDensity) * 10) / 10;
+  
+  // Liquid carrier components breakdown
+  const carrierPartsTotal = carrierSpec.components.reduce((sum, c) => sum + c.ratioParts, 0);
+  
+  // Build component steps
+  const steps = [];
+  let liquidWeightGrams = 0;
+  
+  carrierSpec.components.forEach((comp, idx) => {
+    const fraction = comp.ratioParts / carrierPartsTotal;
+    const volMl = Math.round((totalMl * fraction) * 10) / 10;
+    const wtG = Math.round((volMl * comp.density) * 10) / 10;
+    liquidWeightGrams += wtG;
+    
+    steps.push({
+      stepIndex: idx + 1,
+      role: comp.role,
+      name: comp.name,
+      componentName: comp.name,
+      sku: comp.sku,
+      productSku: comp.sku,
+      ratioParts: comp.ratioParts,
+      ratioText: comp.role === 'clear_base' && carrierId === '2k_clear' ? '2 Parts' :
+                 comp.role === 'hardener' ? '1 Part' :
+                 comp.role === 'reducer' && carrierId === '2k_clear' ? '10% Reducer' :
+                 comp.role === 'reducer' && carrierId === '1k_solvent' ? '1 Part (1:1)' :
+                 carrierId === 'fk50_water' ? 'Ready to Spray' : `${comp.ratioParts} Part`,
+      volumeMl: volMl,
+      volumeFlOz: Math.round((volMl * CONVERSIONS.ML_TO_FLOZ) * 10) / 10,
+      densityGml: comp.density,
+      individualWeightGrams: wtG,
+      cumulativeWeightGrams: 0
+    });
+  });
+  
+  // Flake Step
+  let flakeName = system.parts && system.parts.find(p => p.role === 'flake')?.name || `${particleSpec?.particleClass || 'Metal Flake'}`;
+  let flakeSku = system.parts && system.parts.find(p => p.role === 'flake')?.sku || `FK-FLAKE-${ratioId.toUpperCase()}`;
+  if (customComponents && customComponents['flake']) {
+    flakeName = customComponents['flake'].name || flakeName;
+    flakeSku = customComponents['flake'].sku || flakeSku;
+  }
+  
+  const finishShort = finishSpec.label.split('. ')[1] || finishSpec.label;
+  const flakeStepIndex = steps.length + 1;
+  steps.push({
+    stepIndex: flakeStepIndex,
+    role: 'flake',
+    name: flakeName,
+    componentName: flakeName,
+    sku: flakeSku,
+    productSku: flakeSku,
+    ratioParts: null,
+    ratioText: ratioId === 'monster' ? 'Fluidize Dry (10–15 PSI)' : `${gramsPerLiter}g / 1L RTS (${finishShort})`,
+    volumeMl: flakeVolumeMl,
+    volumeFlOz: Math.round((flakeVolumeMl * CONVERSIONS.ML_TO_FLOZ) * 10) / 10,
+    densityGml: flakeDensity,
+    individualWeightGrams: flakeTargetGrams,
+    cumulativeWeightGrams: 0
+  });
+  
+  // Calculate total batch weight & cumulative tare targets
+  const totalWeightGrams = Math.round((liquidWeightGrams + flakeTargetGrams) * 10) / 10;
+  let runningWeight = 0;
+  
+  steps.forEach(step => {
+    runningWeight = Math.round((runningWeight + step.individualWeightGrams) * 10) / 10;
+    step.cumulativeWeightGrams = runningWeight;
+    step.targetWeightGrams = step.individualWeightGrams;
+    step.cumulativeWeightOz = Math.round((runningWeight * CONVERSIONS.GRAMS_TO_OZ) * 10) / 10;
+    step.percentage = totalWeightGrams > 0 ? Math.round((step.individualWeightGrams / totalWeightGrams) * 1000) / 10 : 0;
+  });
+  
+  // Complete Ratio Text
+  const completeRatioText = ratioId === 'monster'
+    ? `${carrierSpec.ratioText} • Flake King Dry Gun (10–15 PSI)`
+    : `${carrierSpec.ratioText} + ${gramsPerLiter}g/L Flake (${finishShort})`;
+  
+  return {
+    systemId: system.id,
+    systemName: system.name,
+    ratioText: completeRatioText,
+    carrierId: carrierId,
+    carrierName: carrierSpec.name,
+    carrierRatioText: carrierSpec.ratioText,
+    finishKey: finishKey,
+    finishLabel: finishSpec.label,
+    flakeGramsPerLiter: gramsPerLiter,
+    totalVolumeMl: totalMl,
+    totalVolumeFlOz: Math.round(totalMl * CONVERSIONS.ML_TO_FLOZ * 10) / 10,
+    totalWeightGrams: totalWeightGrams,
+    totalWeightOz: Math.round(totalWeightGrams * CONVERSIONS.GRAMS_TO_OZ * 10) / 10,
+    minGunTip: particleSpec?.minGunTip || '1.5mm - 1.8mm',
+    psiRange: particleSpec?.psiRange || '22-26 PSI',
+    clearcoatBurial: particleSpec?.clearcoatBurial || '3 coats HS 2K clear',
+    components: steps,
+    steps: steps
+  };
+}
+
+/**
  * Calculates component volumes, percentages, individual weights, and cumulative scale targets.
  */
 export function calculateMixingRecipe(system, totalMl, customComponents = []) {
-  if (!system || !system.parts) return null;
+  if (!system) return null;
+  
+  // Route Flake King systems to complete carrier + finish-dependent recipe calculator
+  if (system.isFlakeSystem || (system.id && system.id.startsWith('flake_king_'))) {
+    return calculateFlakeMixingRecipe(system, totalMl, customComponents);
+  }
+
+  if (!system.parts) return null;
 
   const totalParts = system.parts.reduce((sum, p) => sum + p.ratio, 0);
   let cumulativeWeightGrams = 0;
@@ -418,13 +570,16 @@ export function calculateMixingRecipe(system, totalMl, customComponents = []) {
       stepIndex: index + 1,
       role: part.role,
       name: selectedProduct ? selectedProduct.name : part.name,
+      componentName: selectedProduct ? selectedProduct.name : part.name,
       sku: selectedProduct ? selectedProduct.sku : `PART-${part.role.toUpperCase()}`,
+      productSku: selectedProduct ? selectedProduct.sku : `PART-${part.role.toUpperCase()}`,
       ratioParts: part.ratio,
       percentage: percentage,
       volumeMl: volumeMl,
       volumeFlOz: volumeFlOz,
       densityGml: density,
       individualWeightGrams: individualWeightGrams,
+      targetWeightGrams: individualWeightGrams,
       individualWeightOz: individualWeightOz,
       cumulativeWeightGrams: cumulativeWeightGrams,
       cumulativeWeightOz: cumulativeWeightOz,
@@ -440,7 +595,8 @@ export function calculateMixingRecipe(system, totalMl, customComponents = []) {
     totalVolumeFlOz: Math.round(totalMl * CONVERSIONS.ML_TO_FLOZ * 10) / 10,
     totalWeightGrams: cumulativeWeightGrams,
     totalWeightOz: Math.round(cumulativeWeightGrams * CONVERSIONS.GRAMS_TO_OZ * 10) / 10,
-    components: components
+    components: components,
+    steps: components
   };
 }
 

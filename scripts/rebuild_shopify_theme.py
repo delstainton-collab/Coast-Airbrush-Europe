@@ -1257,6 +1257,13 @@ def main():
     if os.path.exists(os.path.dirname(theme_asset_bundle)):
         with open(theme_asset_bundle, "w", encoding="utf-8") as f:
             f.write(bundle_code)
+
+    if os.path.isdir(SNIPPETS_DIR):
+        for snip_key, snip_content in snippets.items():
+            base_sname = os.path.basename(snip_key)
+            snip_file = os.path.join(SNIPPETS_DIR, base_sname)
+            with open(snip_file, "w", encoding="utf-8") as f:
+                f.write(snip_content)
     theme_assets, content_media = get_theme_and_media_assets()
 
     with open(os.path.join(ROOT_DIR, "css", "styles.css"), "r", encoding="utf-8") as f:

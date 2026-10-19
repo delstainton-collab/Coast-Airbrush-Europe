@@ -89,28 +89,28 @@ export class TdsSafetyUI {
 
   getFlakeSpecForSize(sizeString) {
     const s = String(sizeString || '').toLowerCase();
-    if (s.includes('002') || s.includes('50') || s.includes('ultra small')) {
+    if (s.includes('pearl') || s.includes('mica') || s.includes('002') || s.includes('50') || s.includes('ultra small')) {
       return FLAKE_KING_WET_MIX_RATIOS[0];
     }
-    if (s.includes('004') || s.includes('100')) {
+    if (s.includes('004') || s.includes('100') || s.includes('micro')) {
       return FLAKE_KING_WET_MIX_RATIOS[1];
     }
-    if (s.includes('008') || s.includes('200') || s.includes('medium')) {
+    if (s.includes('008') || s.includes('200') || s.includes('mini') || s.includes('medium')) {
       return FLAKE_KING_WET_MIX_RATIOS[2];
     }
-    if (s.includes('015') || s.includes('375') || s.includes('large')) {
+    if (s.includes('015') || s.includes('375') || s.includes('400') || s.includes('standard') || s.includes('large')) {
       return FLAKE_KING_WET_MIX_RATIOS[3];
     }
-    if (s.includes('025') || s.includes('625') || s.includes('xl') || s.includes('x large')) {
+    if (s.includes('025') || s.includes('625') || s.includes('630') || s.includes('bass') || s.includes('xl') || s.includes('x large')) {
       return FLAKE_KING_WET_MIX_RATIOS[4];
     }
-    if (s.includes('040') || s.includes('1025') || s.includes('060') || s.includes('dxl')) {
+    if (s.includes('040') || s.includes('1000') || s.includes('1025') || s.includes('monster') || s.includes('dxl')) {
       return FLAKE_KING_WET_MIX_RATIOS[5];
     }
-    return FLAKE_KING_WET_MIX_RATIOS[2]; // fallback to medium .008"
+    return FLAKE_KING_WET_MIX_RATIOS[2]; // fallback to mini .008"
   }
 
-  openFlakeTDSModal(initialTab = 'guns') {
+  openFlakeTDSModal(initialTab = 'guide') {
     const modal = document.getElementById('modal-flake-tds');
     if (modal) {
       this.switchFlakeTDSTab(initialTab);
@@ -129,32 +129,37 @@ export class TdsSafetyUI {
 
   switchFlakeTDSTab(tab = 'guns') {
     const gunsBtn = document.getElementById('tab-btn-flake-guns');
-    const flakesBtn = document.getElementById('tab-btn-flake-flakes');
+    const guideBtn = document.getElementById('tab-btn-flake-guide') || document.getElementById('tab-btn-flake-flakes');
+    const specsBtn = document.getElementById('tab-btn-flake-specs');
     const gunsPane = document.getElementById('tab-pane-flake-guns');
-    const flakesPane = document.getElementById('tab-pane-flake-flakes');
+    const guidePane = document.getElementById('tab-pane-flake-guide') || document.getElementById('tab-pane-flake-flakes');
+    const specsPane = document.getElementById('tab-pane-flake-specs');
+
+    const allBtns = [gunsBtn, guideBtn, specsBtn].filter(Boolean);
+    const allPanes = [gunsPane, guidePane, specsPane].filter(Boolean);
+
+    allBtns.forEach(btn => {
+      btn.classList.remove('border-primary', 'text-primary', 'border-red-500', 'text-white', 'bg-red-950/40', 'shadow-[0_0_12px_rgba(220,38,38,0.25)]');
+      btn.classList.add('border-transparent', 'text-neutral-400');
+    });
+    allPanes.forEach(pane => pane.classList.add('hidden'));
+
+    const activateBtn = (btn) => {
+      if (!btn) return;
+      btn.classList.add('border-red-500', 'text-white', 'bg-red-950/40', 'shadow-[0_0_12px_rgba(220,38,38,0.25)]', 'border-primary', 'text-primary');
+      btn.classList.remove('border-transparent', 'text-neutral-400', 'text-secondary');
+    };
 
     if (tab === 'guns') {
-      if (gunsBtn) {
-        gunsBtn.classList.add('border-primary', 'text-primary');
-        gunsBtn.classList.remove('border-transparent', 'text-secondary');
-      }
-      if (flakesBtn) {
-        flakesBtn.classList.remove('border-primary', 'text-primary');
-        flakesBtn.classList.add('border-transparent', 'text-secondary');
-      }
+      activateBtn(gunsBtn);
       if (gunsPane) gunsPane.classList.remove('hidden');
-      if (flakesPane) flakesPane.classList.add('hidden');
+    } else if (tab === 'specs') {
+      activateBtn(specsBtn);
+      if (specsPane) specsPane.classList.remove('hidden');
     } else {
-      if (flakesBtn) {
-        flakesBtn.classList.add('border-primary', 'text-primary');
-        flakesBtn.classList.remove('border-transparent', 'text-secondary');
-      }
-      if (gunsBtn) {
-        gunsBtn.classList.remove('border-primary', 'text-primary');
-        gunsBtn.classList.add('border-transparent', 'text-secondary');
-      }
-      if (flakesPane) flakesPane.classList.remove('hidden');
-      if (gunsPane) gunsPane.classList.add('hidden');
+      // 'guide' or 'flakes'
+      activateBtn(guideBtn);
+      if (guidePane) guidePane.classList.remove('hidden');
     }
   }
 
@@ -183,7 +188,7 @@ export class TdsSafetyUI {
     }
 
     if (isFlake) {
-      this.openFlakeTDSModal('flakes');
+      this.openFlakeTDSModal('guide');
       return;
     }
 
@@ -208,7 +213,7 @@ export class TdsSafetyUI {
   downloadSystemTDS(system) {
     if (!system) return;
     if ((system.id || '').startsWith('flake_king_')) {
-      this.openFlakeTDSModal();
+      this.openFlakeTDSModal('guide');
       return;
     }
     const isClear = (system.id || '').includes('clear');
@@ -281,27 +286,46 @@ export class TdsSafetyUI {
       if (this.app.activeModalProduct) this.downloadTDS(this.app.activeModalProduct);
     });
 
+    this.app.addSafeListener('btn-detail-open-flake-guide', () => {
+      this.app.closeDetailModal();
+      this.openFlakeTDSModal('guide');
+    });
+
     this.app.addSafeListener('btn-detail-open-mix-calc', () => {
       if (this.app.activeModalProduct) {
         const prod = this.app.activeModalProduct;
         this.app.closeDetailModal();
-        this.app.openQuickMixModal(prod.mixingSystemId || (prod.brand === 'Kroma Edge' ? 'kroma_edge_mirror_chrome' : null));
+        const isFlake = prod.category === 'Dry Metal Flake (Glitter)' || prod.category === 'Metal Flake' || prod.brand === 'Flake King' || (prod.name || '').toLowerCase().includes('flake');
+        const isGun = (prod.name || '').includes('Gun') || (prod.name || '').includes('Airbrush') || (prod.name || '').includes('Adaptor') || (prod.name || '').includes('Attachment') || prod.category === 'Dry Metal Flake Guns' || prod.category === 'Flake King Gun Accessories';
+        if (isGun) {
+          this.openFlakeTDSModal('guns');
+        } else if (isFlake) {
+          this.openFlakeTDSModal('guide');
+        } else {
+          this.app.openQuickMixModal(prod.mixingSystemId || (prod.brand === 'Kroma Edge' ? 'kroma_edge_mirror_chrome' : null));
+        }
       }
     });
 
     this.app.addSafeListener('btn-detail-open-assembly-guide', () => {
-      if (this.app.activeModalProduct) {
-        this.app.closeDetailModal();
-        this.openFlakeTDSModal('guns');
-      }
+      this.app.closeDetailModal();
+      this.openFlakeTDSModal('guns');
     });
 
     this.app.addSafeListener('tab-btn-flake-guns', () => {
       this.switchFlakeTDSTab('guns');
     });
 
+    this.app.addSafeListener('tab-btn-flake-guide', () => {
+      this.switchFlakeTDSTab('guide');
+    });
+
     this.app.addSafeListener('tab-btn-flake-flakes', () => {
-      this.switchFlakeTDSTab('flakes');
+      this.switchFlakeTDSTab('guide');
+    });
+
+    this.app.addSafeListener('tab-btn-flake-specs', () => {
+      this.switchFlakeTDSTab('specs');
     });
 
     this.app.addSafeListener('btn-download-flake-gun-pdf', () => {

@@ -3,6 +3,30 @@
 
 import { calculateMixingRecipe } from '../mixingEngine.js?v=20260909_calc_engine';
 import { ECOM_CATALOG } from '../../data/full_ecom_catalog.js';
+import { FLAKE_KING_WET_MIX_RATIOS, FLAKE_KING_CARRIER_SYSTEMS } from '../../data/flake_king_tds.js';
+
+const SYSTEM_TO_RATIO_ID = {
+  flake_king_wet_002: 'pearls',
+  flake_king_wet_004: 'micro',
+  flake_king_wet_008: 'mini',
+  flake_king_wet_015: 'standard',
+  flake_king_wet_025: 'bass_boat',
+  flake_king_wet_040: 'monster'
+};
+
+const FINISH_LEVELS = [
+  { key: 'lightScatter', label: '1. Light Scatter', badge: 'Subtle Sparkle', desc: '10–15% coverage. Basecoat visible, gentle glimmer halo.' },
+  { key: 'mediumCustom', label: '2. Medium Custom', badge: 'Show Standard', desc: '~80% show coverage. Classic custom candy/pearl depth.' },
+  { key: 'heavyFlakeOut', label: '3. Heavy Flake-Out', badge: 'Full Saturation', desc: '100% full coverage. Complete opaque glitter-bomb.' },
+  { key: 'launchPadBase', label: '4. LaunchPad™ Base', badge: 'Optical Bridge', desc: 'Matched metallic basecoat. Requires 50% less flake.' }
+];
+
+const FINISH_LEVEL_LABELS = {
+  lightScatter: 'Light Scatter',
+  mediumCustom: 'Medium Custom',
+  heavyFlakeOut: 'Heavy Flake-Out',
+  launchPadBase: 'LaunchPad™ Base'
+};
 
 export class MixingScaleUI {
   constructor(appRef) {
@@ -73,6 +97,13 @@ export class MixingScaleUI {
           </div>
         `;
         card.addEventListener('click', () => {
+          if (isModal && sys.id.startsWith('flake_king_')) {
+            if (this.app.closeQuickMixModal) this.app.closeQuickMixModal();
+            if (this.app.openFlakeTDSModal) {
+              this.app.openFlakeTDSModal('guide');
+              return;
+            }
+          }
           this.onSystemChange(sys.id);
         });
         container.appendChild(card);
@@ -83,6 +114,7 @@ export class MixingScaleUI {
     renderCardGrid(modalGrid, true);
 
     this.updateSystemDescription();
+    this.renderFlakeFinishLevelUI();
   }
 
   updateSystemDescription() {
@@ -161,11 +193,196 @@ export class MixingScaleUI {
       `;
     }
 
+    const currentRatio = (this.currentRecipe && this.currentRecipe.ratioText) || this.selectedSystem?.ratioText || '';
     if (badge && this.selectedSystem) {
-      badge.textContent = `Ratio: ${this.selectedSystem.ratioText}`;
+      badge.textContent = `Ratio: ${currentRatio}`;
     }
     if (modalRatioBadge && this.selectedSystem) {
-      modalRatioBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block mr-1.5"></span><span>Ratio: <strong class="text-white font-bold">${this.selectedSystem.ratioText}</strong></span>`;
+      modalRatioBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block mr-1.5"></span><span>Ratio: <strong class="text-white font-bold">${currentRatio}</strong></span>`;
+    }
+  }
+
+  setFlakeCarrierSystem(carrierId) {
+    if (!this.selectedSystem || !this.selectedSystem.id.startsWith('flake_king_')) return;
+    this.app.currentFlakeCarrierSystem = carrierId;
+    if (this.app.quickMixModal) {
+      this.app.quickMixModal.currentCarrierSystem = carrierId;
+    }
+    this.selectedSystem.carrierSystem = carrierId;
+    this.updateCalculation();
+    this.renderFlakeFinishLevelUI();
+    if (typeof this.app.updateModalCalculation === 'function') {
+      this.app.updateModalCalculation();
+    }
+  }
+
+  setFlakeFinishLevel(levelKey) {
+    if (!this.selectedSystem || !this.selectedSystem.id.startsWith('flake_king_')) return;
+    this.app.currentFlakeFinishLevel = levelKey;
+    if (this.app.quickMixModal) {
+      this.app.quickMixModal.currentFinishLevel = levelKey;
+    }
+    this.selectedSystem.finishLevel = levelKey;
+    const ratioId = SYSTEM_TO_RATIO_ID[this.selectedSystem.id];
+    const spec = FLAKE_KING_WET_MIX_RATIOS.find(r => r.id === ratioId);
+    if (spec && spec[levelKey] && spec[levelKey].defaultGramsL !== undefined) {
+      const gramsL = spec[levelKey].defaultGramsL;
+      if (this.selectedSystem.parts && this.selectedSystem.parts[1]) {
+        this.selectedSystem.parts[1].ratio = gramsL;
+        const levelLabel = FINISH_LEVEL_LABELS[levelKey] || levelKey;
+        this.selectedSystem.ratioText = `${gramsL}g Flake : 1000ml Clear (${levelLabel})`;
+      }
+    }
+    this.updateCalculation();
+    this.renderFlakeFinishLevelUI();
+    if (typeof this.app.updateModalCalculation === 'function') {
+      this.app.updateModalCalculation();
+    }
+  }
+
+  renderFlakeFinishLevelUI() {
+    const container = document.getElementById('calc-flake-finish-selector');
+    if (!container) return;
+
+    const sys = this.selectedSystem;
+    if (!sys || !sys.id.startsWith('flake_king_')) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    const ratioId = SYSTEM_TO_RATIO_ID[sys.id];
+    const spec = FLAKE_KING_WET_MIX_RATIOS.find(r => r.id === ratioId);
+    const buttonsContainer = document.getElementById('calc-finish-buttons');
+    const carrierContainer = document.getElementById('calc-carrier-buttons');
+    const carrierDescEl = document.getElementById('calc-carrier-badge-desc');
+    const noteEl = document.getElementById('calc-finish-level-note');
+    const slider = document.getElementById('input-flake-finish-slider');
+
+    // 1. Render Carrier System Buttons
+    if (!this.app.currentFlakeCarrierSystem) {
+      this.app.currentFlakeCarrierSystem = '2k_clear';
+    }
+
+    if (carrierContainer) {
+      carrierContainer.innerHTML = '';
+      FLAKE_KING_CARRIER_SYSTEMS.forEach(carrier => {
+        const isActive = this.app.currentFlakeCarrierSystem === carrier.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-3 rounded border text-left transition-all cursor-pointer ${
+          isActive 
+            ? 'border-sky-500 bg-sky-950/50 text-white shadow-[0_0_12px_rgba(14,165,233,0.3)] ring-1 ring-sky-500/50' 
+            : 'border-white/10 bg-[#16161a] text-neutral-300 hover:border-sky-500/40 hover:text-white'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-xs ${isActive ? 'text-sky-300' : 'text-neutral-200'} uppercase">${carrier.shortName || carrier.name}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded ${isActive ? 'bg-sky-500/30 text-sky-200' : 'bg-neutral-800 text-neutral-400'} font-mono font-semibold">${carrier.badge}</span>
+          </div>
+          <div class="text-[10px] ${isActive ? 'text-neutral-300' : 'text-neutral-400'} truncate">${carrier.ratioText}</div>
+        `;
+        btn.addEventListener('click', () => {
+          this.setFlakeCarrierSystem(carrier.id);
+        });
+        carrierContainer.appendChild(btn);
+      });
+    }
+
+    const activeCarrier = FLAKE_KING_CARRIER_SYSTEMS.find(c => c.id === this.app.currentFlakeCarrierSystem) || FLAKE_KING_CARRIER_SYSTEMS[0];
+    if (carrierDescEl && activeCarrier) {
+      carrierDescEl.textContent = activeCarrier.ratioText;
+    }
+
+    // 2. Monster Flake Handling
+    if (!spec || ratioId === 'monster') {
+      if (buttonsContainer) {
+        buttonsContainer.innerHTML = `
+          <div class="col-span-1 sm:col-span-2 lg:col-span-4 p-3 rounded bg-amber-950/20 border border-amber-500/30 text-amber-300 text-xs">
+            <strong>Dry Gun Application Only:</strong> Monster Flake (.040"+ / 1000µm+) must be fluidized dry via Flake King Dry Guns (10–15 PSI) into wet clear. Conventional wet spraying causes nozzle bridging and spitting.
+          </div>
+        `;
+      }
+      if (slider && slider.parentElement && slider.parentElement.parentElement) {
+        slider.parentElement.parentElement.classList.add('hidden');
+      }
+      if (noteEl) {
+        noteEl.innerHTML = `<span><strong>System:</strong> Flake King Dry Gun (FOM500 / 1000) • 10–15 PSI</span><span class="text-amber-400 font-bold">Clearcoat Burial: 6+ coats</span>`;
+      }
+      return;
+    }
+
+    if (slider && slider.parentElement && slider.parentElement.parentElement) {
+      slider.parentElement.parentElement.classList.remove('hidden');
+    }
+
+    if (!this.app.currentFlakeFinishLevel) {
+      this.app.currentFlakeFinishLevel = 'mediumCustom';
+    }
+
+    const currentKey = this.app.currentFlakeFinishLevel;
+    const activeIndex = FINISH_LEVELS.findIndex(l => l.key === currentKey);
+    if (slider && activeIndex !== -1) {
+      slider.value = activeIndex;
+    }
+
+    // Update slider label highlights
+    FINISH_LEVELS.forEach((level, idx) => {
+      const lbl = document.getElementById(`slider-label-${idx}`);
+      if (lbl) {
+        if (idx === activeIndex) {
+          lbl.className = 'text-amber-300 font-bold transition-colors';
+        } else {
+          lbl.className = 'text-neutral-500 transition-colors';
+        }
+      }
+    });
+
+    if (slider && !slider._hasListener) {
+      slider._hasListener = true;
+      slider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        const targetLevel = FINISH_LEVELS[val];
+        if (targetLevel) {
+          this.setFlakeFinishLevel(targetLevel.key);
+        }
+      });
+    }
+
+    if (buttonsContainer) {
+      buttonsContainer.innerHTML = '';
+      FINISH_LEVELS.forEach((level) => {
+        const data = spec[level.key];
+        if (!data) return;
+        const isActive = currentKey === level.key;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `p-3.5 rounded text-left border transition-all cursor-pointer flex flex-col justify-between ${
+          isActive 
+            ? 'border-amber-500 bg-amber-950/40 text-white shadow-[0_0_12px_rgba(245,158,11,0.25)] ring-1 ring-amber-500/50' 
+            : 'border-white/10 bg-[#16161a] text-neutral-300 hover:border-amber-500/40 hover:text-white'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] mb-1.5 w-full">
+            <span class="font-bold uppercase tracking-wider ${isActive ? 'text-amber-300' : 'text-neutral-300'}">${level.label}</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded ${isActive ? 'bg-amber-500/30 text-amber-200' : 'bg-neutral-800 text-neutral-400'} font-semibold">${level.badge}</span>
+          </div>
+          <div class="font-bold text-sm ${isActive ? 'text-white' : 'text-neutral-100'} mb-1">${data.perLiter} / 1L RTS</div>
+          <div class="text-[10px] text-neutral-400 font-mono mb-1.5">Cup (500ml): <strong class="${isActive ? 'text-white' : 'text-neutral-300'}">${data.perCup}</strong></div>
+          <div class="text-[10px] ${isActive ? 'text-amber-200/80' : 'text-neutral-500'} italic leading-snug">${level.desc}</div>
+        `;
+        card.addEventListener('click', () => {
+          this.setFlakeFinishLevel(level.key);
+        });
+        buttonsContainer.appendChild(card);
+      });
+    }
+
+    if (noteEl) {
+      noteEl.innerHTML = `
+        <span class="text-neutral-300 flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-sky-400">tune</span> <strong>Gun Setup:</strong> ${spec.minGunTip} @ ${spec.psiRange}</span>
+        <span class="text-amber-400/90 font-medium flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-amber-400">layers</span> <strong>Clearcoat Burial:</strong> ${spec.clearcoatBurial}</span>
+      `;
     }
   }
 
@@ -256,6 +473,10 @@ export class MixingScaleUI {
 
     this.totalMlNeeded = vol;
     if (this.selectedSystem) {
+      if (this.selectedSystem.id && this.selectedSystem.id.startsWith('flake_king_')) {
+        this.selectedSystem.carrierSystem = this.app.currentFlakeCarrierSystem || '2k_clear';
+        this.selectedSystem.finishLevel = this.app.currentFlakeFinishLevel || 'mediumCustom';
+      }
       this.currentRecipe = calculateMixingRecipe(this.selectedSystem, this.totalMlNeeded, this.selectedColors);
     }
 
@@ -274,12 +495,16 @@ export class MixingScaleUI {
       const sku = step.productSku || step.sku || 'COAST-MIX';
       const weight = step.targetWeightGrams !== undefined ? step.targetWeightGrams : (step.individualWeightGrams || 0);
       const cumulative = step.cumulativeWeightGrams || 0;
+      const ratioLabel = step.ratioText || (step.ratioParts ? `${step.ratioParts} Parts` : '');
 
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-white/[0.02] transition-colors';
       tr.innerHTML = `
         <td class="py-2.5 px-3"><span class="inline-flex items-center justify-center w-5 h-5 rounded bg-neutral-800 text-neutral-300 font-mono text-[10px] font-bold border border-white/10">${index + 1}</span></td>
-        <td class="py-2.5 px-3 font-bold text-white">${name}</td>
+        <td class="py-2.5 px-3">
+          <div class="font-bold text-white text-xs">${name}</div>
+          ${ratioLabel ? `<div class="text-[10px] text-neutral-400 font-mono">${ratioLabel}</div>` : ''}
+        </td>
         <td class="py-2.5 px-3 text-neutral-400 font-mono text-[11px]">${sku}</td>
         <td class="py-2.5 px-3 text-red-400 font-bold">${step.percentage}%</td>
         <td class="py-2.5 px-3 text-neutral-300">${Math.round(step.volumeMl)} mL</td>
